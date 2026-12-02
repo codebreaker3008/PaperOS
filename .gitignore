@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.env
+.env.local
+.DS_Store
+Thumbs.db
+# NOTE: .kiro/ is intentionally committed (hackathon requirement). Do not ignore it.
