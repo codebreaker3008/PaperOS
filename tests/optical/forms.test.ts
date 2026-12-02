@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { detectCodes } from '../../src/core/optical/decode';
-import { BUBBLE_R, MARKER, SURVEY_FORM, EXPENSE_FORM, encodeMarker, encodeSchemaCode, layoutForm, markerOrigin, validateFormSchema, type Corner, type FormSchema } from '../../src/core/forms/forms';
+import { BUBBLE_R, MARKER, SURVEY_FORM, EXPENSE_FORM, encodeMarker, encodeSchemaCode, layoutForm, markerOrigin, schemaCodePlacement, validateFormSchema, type Corner, type FormSchema } from '../../src/core/forms/forms';
 import { readForm, readingComplete } from '../../src/core/forms/omr';
 import { compile } from '../../src/core/compiler/compile';
 import { runProgram } from '../../src/core/runtime/machine';
@@ -16,7 +16,10 @@ function formScene(s: FormSchema, marks: Record<string, string[]>, opts: { parti
     const o = markerOrigin(c);
     scene.qr({ a: 1, b: 0, c: o.x, d: 0, e: 1, f: o.y }, MARKER, encodeMarker(s.id, s.version, c));
   }
-  if (opts.embedSchema) scene.qr({ a: 1, b: 0, c: 150, d: 0, e: 1, f: 28 }, 22, encodeSchemaCode(s));
+  if (opts.embedSchema) {
+    const pl = schemaCodePlacement(s)!;
+    scene.qr({ a: 1, b: 0, c: pl.x, d: 0, e: 1, f: pl.y }, pl.size, encodeSchemaCode(s), 'L');
+  }
   for (const fb of layoutForm(s).fields)
     for (const b of fb.bubbles) {
       const key = `${b.group}:${b.value}`;

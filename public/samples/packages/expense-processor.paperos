@@ -1,0 +1,184 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "ptmfhey",
+    "name": "Expense processor",
+    "description": "Reads a CSV of expenses, drops invalid rows, totals spending by category, compares it to a budget and exports the summary.",
+    "instructions": [
+      {
+        "id": "u98bg5",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "6pccrn",
+        "op": "READ_CSV",
+        "args": {
+          "into": "expenses",
+          "source": "expenses.csv"
+        }
+      },
+      {
+        "id": "928dq4",
+        "op": "INPUT",
+        "args": {
+          "default": "1500",
+          "label": "Monthly budget",
+          "name": "budget",
+          "type": "number"
+        }
+      },
+      {
+        "id": "cahzxn",
+        "op": "VALIDATE",
+        "args": {
+          "action": "drop",
+          "from": "expenses",
+          "into": "valid",
+          "rejected": "rejected",
+          "rule": "row.amount != null and row.amount >= 0"
+        }
+      },
+      {
+        "id": "4qwcfz",
+        "op": "SUM",
+        "args": {
+          "field": "amount",
+          "from": "valid",
+          "into": "total"
+        }
+      },
+      {
+        "id": "kb45du",
+        "op": "GROUP_BY",
+        "args": {
+          "as": "spent",
+          "by": "category",
+          "field": "amount",
+          "from": "valid",
+          "into": "byCategory",
+          "measure": "sum"
+        }
+      },
+      {
+        "id": "e6jxvp",
+        "op": "SORT",
+        "args": {
+          "by": "spent",
+          "from": "byCategory",
+          "into": "ranked",
+          "order": "desc"
+        }
+      },
+      {
+        "id": "cyjtew",
+        "op": "CHART",
+        "args": {
+          "from": "ranked",
+          "kind": "bar",
+          "title": "Spending by category",
+          "x": "category",
+          "y": "spent"
+        }
+      },
+      {
+        "id": "ezen8j",
+        "op": "TABLE",
+        "args": {
+          "from": "ranked",
+          "title": "Category totals"
+        }
+      },
+      {
+        "id": "ae8xcu",
+        "op": "IF",
+        "args": {
+          "condition": "total > budget"
+        }
+      },
+      {
+        "id": "82d54t",
+        "op": "NOTIFY",
+        "args": {
+          "level": "warning",
+          "message": "Over budget by {round(total - budget, 2)}"
+        }
+      },
+      {
+        "id": "c45xae",
+        "op": "REPORT",
+        "args": {
+          "body": "Spent {round(total, 2)} against a budget of {budget}: over by {round(total - budget, 2)}. {len(rejected)} rows were rejected.",
+          "title": "Budget status"
+        }
+      },
+      {
+        "id": "i8pd8v",
+        "op": "ELSE",
+        "args": {}
+      },
+      {
+        "id": "mzmy2k",
+        "op": "REPORT",
+        "args": {
+          "body": "Spent {round(total, 2)} of {budget}; {round(budget - total, 2)} remaining. {len(rejected)} rows were rejected.",
+          "title": "Budget status"
+        }
+      },
+      {
+        "id": "si5zmj",
+        "op": "END_IF",
+        "args": {}
+      },
+      {
+        "id": "4ijshe",
+        "op": "EXPORT",
+        "args": {
+          "filename": "category-totals.csv",
+          "format": "csv",
+          "from": "ranked"
+        }
+      },
+      {
+        "id": "icb8hq",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.072Z",
+    "updatedAt": "2026-12-02T10:32:06.072Z"
+  },
+  "manifest": {
+    "inputs": [
+      {
+        "instructionId": "928dq4",
+        "op": "INPUT",
+        "name": "budget",
+        "type": "number",
+        "label": "Monthly budget",
+        "default": 1500
+      }
+    ],
+    "datasets": [
+      {
+        "instructionId": "6pccrn",
+        "variable": "expenses",
+        "source": "expenses.csv",
+        "kind": "csv"
+      }
+    ],
+    "forms": [],
+    "capabilities": [
+      "export",
+      "notify"
+    ],
+    "modules": []
+  },
+  "programHash": "33fddf7402fec7e38c0398209778eabd641e8e4ccbc75ff9fdc72b0f4fd914d7",
+  "instructionsHash": "cc054feed54ca0341d4c884dc3031f565ef8a60ab9f00b232f8076a002b25028",
+  "createdAt": "2026-12-02T10:32:06.078Z",
+  "generator": "PaperOS 1.0"
+}

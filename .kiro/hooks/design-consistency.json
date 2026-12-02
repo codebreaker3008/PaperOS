@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Design Consistency",
+      "trigger": "PostFileSave",
+      "description": "When UI components or tokens change: reject raw hex colours (tokens only) and images without alt text.",
+      "matcher": "src[\\\\/](design-system|components|features|app)[\\\\/].*\\.(tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npx tsx scripts/check-design.ts",
+        "timeout": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Instruction Change Review",
+      "trigger": "PostFileSave",
+      "description": "Agent review prompt when instructions are added or changed.",
+      "matcher": "src[\\\\/]core[\\\\/]language[\\\\/]registry\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "The PaperCode instruction registry changed. Before continuing, check the change end to end: (1) compiler validation in src/core/compiler/compile.ts handles any new parameter kind or placement rule; (2) the runtime handler in src/core/runtime/machine.ts implements the documented semantics and raises EvalError with a code and hint on bad input; (3) the printed card (src/core/print/cards.ts) stays within MAX_PAYLOAD_BYTES with realistic settings; (4) the Workflow Studio inspector can edit every parameter kind; (5) a unit test exercises the instruction. Run `npm run check:registry` and fix what it reports. Do not mark anything as done without running it."
+      }
+    }
+  ]
+}

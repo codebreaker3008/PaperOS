@@ -1,0 +1,30 @@
+date,category,description,amount
+2026-11-01,Rent,November rent,850
+2026-11-02,Groceries,Weekly shop,64.20
+2026-11-03,Transport,Bus pass,45
+2026-11-04,Utilities,Electricity,72.35
+2026-11-05,Dining,Lunch with team,18.50
+2026-11-07,Groceries,Market,23.80
+2026-11-08,Entertainment,Cinema,12
+2026-11-09,Groceries,Weekly shop,58.90
+2026-11-10,Utilities,Internet,39.99
+2026-11-11,Dining,Dinner,41.25
+2026-11-12,Health,Pharmacy,16.40
+2026-11-14,Transport,Taxi,22.10
+2026-11-15,Groceries,Weekly shop,61.75
+2026-11-16,Entertainment,Concert,55
+2026-11-17,Dining,Coffee,4.80
+2026-11-18,Shopping,Winter coat,120
+2026-11-19,Groceries,Bakery,9.60
+2026-11-20,Health,Gym membership,30
+2026-11-21,Dining,Takeaway,27.30
+2026-11-22,Groceries,Weekly shop,66.15
+2026-11-23,Transport,Train ticket,38
+2026-11-24,Utilities,Water,21.50
+2026-11-25,Shopping,Books,34.99
+2026-11-26,Dining,Birthday dinner,63.40
+2026-11-27,Groceries,Market,19.25
+2026-11-28,Entertainment,Streaming,11.99
+2026-11-29,Groceries,Weekly shop,59.40
+2026-11-30,Misc,Unreadable receipt,
+2026-11-30,Misc,Refund (negative),-15

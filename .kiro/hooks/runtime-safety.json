@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Runtime Safety",
+      "trigger": "PostFileSave",
+      "description": "When the interpreter, expression engine or compiler changes: run expression-safety, malformed-program, limit/cancellation and template correctness tests.",
+      "matcher": "src[\\\\/]core[\\\\/](runtime|language|compiler)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run tests/unit tests/property tests/integration",
+        "timeout": 300
+      }
+    }
+  ]
+}

@@ -163,9 +163,46 @@ export function encodeMarker(formId: string, version: number, corner: Corner): s
   return t + '#' + crc32Hex(t);
 }
 
+const KIND_CODE: Record<FieldKind, string> = { checkbox: 'c', choice: 'h', number: 'n', date: 'd', text: 't' };
+const CODE_KIND: Record<string, FieldKind> = { c: 'checkbox', h: 'choice', n: 'number', d: 'date', t: 'text' };
+
+/** Compact embedded schema: [id, version, title, [[fieldId, label, kind, extra, required]...]]. */
 export function encodeSchemaCode(s: FormSchema): string {
-  const t = FORM_PREFIX + stableStringify({ schema: s });
+  const fields = s.fields.map((f) => [f.id, f.label, KIND_CODE[f.kind], f.kind === 'choice' ? (f.options ?? []).join('|') : f.kind === 'number' ? f.digits ?? 2 : f.kind === 'date' ? f.year ?? 2026 : '', f.required ? 1 : 0]);
+  const t = FORM_PREFIX + JSON.stringify({ s: [s.id, s.version, s.title, fields] });
   return t + '#' + crc32Hex(t);
+}
+
+function decodeCompactSchema(x: unknown): FormSchema | null {
+  if (!Array.isArray(x) || x.length !== 4 || !Array.isArray(x[3])) return null;
+  const [id, version, title, rows] = x as [string, number, string, unknown[]];
+  const fields: FormField[] = [];
+  for (const r of rows) {
+    if (!Array.isArray(r) || r.length !== 5) return null;
+    const [fid, label, k, extra, req] = r as [string, string, string, string | number, number];
+    const kind = CODE_KIND[k];
+    if (!kind) return null;
+    const f: FormField = { id: fid, label, kind, required: req === 1 || undefined };
+    if (kind === 'choice') f.options = String(extra).split('|');
+    if (kind === 'number') f.digits = Number(extra);
+    if (kind === 'date') f.year = Number(extra);
+    fields.push(f);
+  }
+  const v = validateFormSchema({ id, version, title, fields });
+  return v.ok ? v.schema : null;
+}
+
+export const SCHEMA_CODE_SIZE = 40;
+const MIN_SCHEMA_MODULE_MM = 0.5;
+
+/** Where the schema code goes (bottom centre), or null when it would not fit or be too dense. */
+export function schemaCodePlacement(s: FormSchema): { x: number; y: number; size: number } | null {
+  const size = SCHEMA_CODE_SIZE;
+  const y = PAGE.h - PAGE.margin - MARKER - 4 - size;
+  if (layoutForm(s).height > y - 4) return null;
+  const m = qrMatrix(encodeSchemaCode(s), 'L');
+  if (size / (m.size + 4) < MIN_SCHEMA_MODULE_MM) return null;
+  return { x: (PAGE.w - size) / 2, y, size };
 }
 
 export type FormCode = { kind: 'marker'; formId: string; version: number; corner: Corner } | { kind: 'schema'; schema: FormSchema };
@@ -179,9 +216,9 @@ export function decodeFormCode(raw: string): FormCode | null {
   try {
     const o = JSON.parse(t.slice(FORM_PREFIX.length));
     if (o && typeof o.f === 'string' && typeof o.v === 'number' && ['tl', 'tr', 'bl', 'br'].includes(o.c)) return { kind: 'marker', formId: o.f, version: o.v, corner: o.c };
-    if (o && o.schema) {
-      const v = validateFormSchema(o.schema);
-      if (v.ok) return { kind: 'schema', schema: v.schema };
+    if (o && o.s) {
+      const schema = decodeCompactSchema(o.s);
+      if (schema) return { kind: 'schema', schema };
     }
   } catch {
     return null;
@@ -191,8 +228,8 @@ export function decodeFormCode(raw: string): FormCode | null {
 
 // ── SVG ────────────────────────────────────────────────────────
 
-function qrSvg(text: string, x: number, y: number, size: number): string {
-  const m = qrMatrix(text);
+function qrSvg(text: string, x: number, y: number, size: number, ecc: 'L' | 'M' = 'M'): string {
+  const m = qrMatrix(text, ecc);
   const mm = size / (m.size + 4);
   return `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#fff"/><path transform="translate(${x + 2 * mm} ${y + 2 * mm}) scale(${mm})" d="${qrPath(m)}" fill="#000"/>`;
 }
@@ -204,9 +241,12 @@ export function formSVG(s: FormSchema, opts: { filled?: Record<string, string[]>
     const o = markerOrigin(c);
     b += qrSvg(encodeMarker(s.id, s.version, c), o.x, o.y, MARKER);
   }
-  const schemaCode = encodeSchemaCode(s);
-  const embed = schemaCode.length <= 900;
-  if (embed) b += qrSvg(schemaCode, 150, 28, 22);
+  const place = schemaCodePlacement(s);
+  const embed = !!place;
+  if (place) {
+    b += qrSvg(encodeSchemaCode(s), place.x, place.y, place.size, 'L');
+    b += `<text x="${PAGE.w / 2}" y="${place.y + place.size + 3.5}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="2.4" fill="#888">Form definition — lets any PaperOS read this form. Do not write here.</text>`;
+  }
   b += `<text x="${X_LABEL + 14}" y="20" font-family="Space Grotesk, Arial, sans-serif" font-size="7" font-weight="700" fill="#111">${xmlEscape(s.title)}</text>`;
   if (s.description) b += `<text x="${X_LABEL + 14}" y="27" font-family="Inter, Arial, sans-serif" font-size="3.4" fill="#444">${xmlEscape(s.description)}</text>`;
   b += `<text x="${X_LABEL}" y="36" font-family="Inter, Arial, sans-serif" font-size="3" fill="#333">Fill each bubble completely with a dark pen. Do not mark the corner codes.</text>`;

@@ -73,3 +73,76 @@ Result after fixes: 47/47 passing.
 - **Benchmark v3**: 512/512 identified, 50/50 layouts reconstructed, 0 silent errors,
   detection p95 1275 ms (Node 22, i7-1165G7). Raw JSON: `docs/benchmarks/optical-synthetic.json`.
   Real camera/paper results are still pending a human capture session.
+
+### Forms, samples and the frontend
+- PaperForms OMR tests (synthetic) passed first run, including double-mark and
+  partial-mark detection.
+- **Sample generation found a real defect**: the embedded form-schema QR (22 mm, 590-byte
+  JSON, 93×93 modules) did not decode. Switched to a compact array encoding with ECC L and a
+  40 mm code at the bottom of the page, emitted only when modules are ≥ 0.5 mm.
+- Every sample image is re-decoded by `scripts/generate-samples.ts` with the production
+  decoder: deck 10/10 valid, rearranged 10/10, bug deck 10/10 with the expected
+  `UNDEFINED_VARIABLE`, expense sheet 17/17 checksum verified, survey form read.
+- Property tests appeared to hang: the cause was `fc.stringMatching` generators being slow
+  (12 s for 400 single instructions), not the code under test. Replaced with constant pools;
+  the suite runs in ~1.2 s.
+- Build failed: `react-is` (a recharts peer) was not installed because of
+  `--legacy-peer-deps`. Installed explicitly.
+- E2E (Playwright, production build, 1366×768): first run 6/11. Real app bugs found:
+  1. **Debugger crashed to a blank page after stepping.** `useEffect(() => el?.scrollIntoView())`
+     returned a value React treated as a cleanup. Fixed the three expression-bodied effects and
+     added a route-level error boundary so one failing screen can no longer blank the app.
+  2. The first "Step" only created the machine without executing anything; it now executes
+     the first instruction. Rapid double-clicks could create two machines; guarded.
+  Test-only fixes: ambiguous text selectors, and the swap test expected "1 moved" while the
+  LCS diff correctly reports 2 moves for a swap.
+  Final: 11/11 passing on the production build and on the dev server (StrictMode).
+- React Flow warned that hiding its attribution is for Pro subscribers; attribution restored.
+
+### Visual review (Playwright screenshots, 1366×768 / 1440 / 1920 / tablet / mobile, both themes)
+Issues found by looking at rendered screens, then fixed:
+- Card parameter text ran past the card edge (`ceil(people * slic…` clipped). Card text now
+  wraps within the 38 mm column, at most 2 lines per setting, with an explicit "full settings
+  are in the code" marker when truncated.
+- Decorative punch outlines looked like "0 00 0000" text; now subtle filled marks.
+- The toolbar "✓ Valid" badge wrapped onto two lines → badges are `whitespace-nowrap`.
+- `w-40` on selects lost to the base `w-full` (Tailwind class-order conflict) → width-aware
+  Input/Select/TextArea.
+- Version history defaulted to comparing a revision identical to the current version →
+  now defaults to the newest revision that differs.
+- Light-theme logo lost its punch holes (used `--bg`) → uses the parchment ink token.
+- All scans were named "Scanned program" → named after the photo.
+- Photo decoding took ~4 s in the browser. Codes now tell the decoder when nothing is
+  missing (deck size on cards, count on single-page package manifests); extra passes are
+  skipped then. Synthetic benchmark median detection: ~180 ms (was ~940 ms). p95 stays
+  ~3.4–3.7 s, dominated by noise+blur images that need the 2× upscale pass.
+- Agent mistake: a PowerShell `Get-Content | Set-Content` edit re-encoded two test files and
+  corrupted UTF-8 punctuation. Detected by grep, reversed byte-exactly with a one-off
+  CP-1252→UTF-8 script, and the edit redone with the editor tool.
+
+### Kiro hooks and consistency tooling
+- Wrote `scripts/check-registry.ts`. **First run failed for 5 instructions** (READ_JSON,
+  GET_FIELD, MIN, MAX, LIMIT): no test referenced them. Added `tests/unit/dataops.test.ts`.
+- That new test **found a runtime bug**: SORT desc put empty cells first (the comparator
+  negated the "empties last" rule). Fixed so empties are last in both orders.
+- Created hooks with Kiro's hook tool (`.kiro/hooks/*.json`): Instruction Consistency,
+  Instruction Change Review (agent prompt), Round-Trip Integrity, Runtime Safety, Design
+  Consistency, Quality Gate (Stop).
+- The generated hook commands used `&&`, which Windows PowerShell 5.1 does not support.
+  Moved them behind npm scripts / a Node wrapper (`scripts/quality-gate.mjs`).
+- Verified the quality gate by adding a deliberate type error: it exited 1 with the TS2322
+  message. (A first attempt wrongly "passed" because the probe file creation, the gate and
+  the deletion were issued in parallel; repeated sequentially.)
+- Hooks created in this session become active at the next Kiro session start, so their
+  automatic firing has not been observed yet; each hook command was run manually above.
+
+### Final checks
+- Contrast computed with a WCAG luminance script: the `--faint` token failed AA (4.38 dark,
+  4.32 light, 3.76 on the light background). Adjusted to 5.54 / 5.53 (≥ 4.78 on every surface).
+- Final screenshot review found the Quote generator's REPORT title showing a literal
+  `{client}` (titles are plain text, only bodies are templates). Fixed the template.
+- Final commands (all executed): `npm run verify` → registry 52/52, tsc clean, eslint
+  clean, 87 vitest tests passed (benchmark skipped by default), build OK.
+  `npm run test:e2e` → 11/11. `npm audit --omit=dev` → 0 vulnerabilities.
+- Not done in this session: real printed-paper and camera tests, screen-reader pass,
+  deployment, video, Devpost submission, pushing to the public repository.

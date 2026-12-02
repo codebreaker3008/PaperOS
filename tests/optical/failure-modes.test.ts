@@ -20,7 +20,8 @@ async function shoot(scene: Scene, opts: Parameters<typeof photograph>[1] = { px
   return (await detectCodes(image)).detections;
 }
 
-function rowScene(cards: Array<{ ins: Instruction; dx?: number; dy?: number; rot?: number; text?: string }>, perRow = 3) {
+type PlacedCard = { ins: Instruction; dx?: number; dy?: number; rot?: number; text?: string };
+function rowScene(cards: PlacedCard[], perRow = 3) {
   const gap = 14;
   const rows = Math.ceil(cards.length / perRow);
   const scene = new Scene(perRow * 90 + (perRow + 1) * gap, rows * 55 + (rows + 1) * gap);
@@ -35,7 +36,7 @@ function rowScene(cards: Array<{ ins: Instruction; dx?: number; dy?: number; rot
 describe('optical failure modes (synthetic)', () => {
   it('flags a card placed between two rows as ambiguous instead of guessing silently', async () => {
     const ins = prog.instructions.slice(0, 6);
-    const cards = ins.map((i) => ({ ins: i }));
+    const cards: PlacedCard[] = ins.map((i) => ({ ins: i }));
     cards[4].dy = -32; // halfway up towards the first row
     const r = reconstruct(await shoot(rowScene(cards)));
     expect(r.issues.map((i) => i.code)).toContain('AMBIGUOUS_LAYOUT');
@@ -70,7 +71,7 @@ describe('optical failure modes (synthetic)', () => {
   });
 
   it('flags a card turned upside down', async () => {
-    const cards = prog.instructions.slice(0, 3).map((i) => ({ ins: i }));
+    const cards: PlacedCard[] = prog.instructions.slice(0, 3).map((i) => ({ ins: i }));
     cards[1].rot = 180;
     cards[1].dx = 90;
     cards[1].dy = 55;

@@ -1,0 +1,139 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "pdw8gr7",
+    "name": "Survey processor",
+    "description": "Reads verified paper survey forms, counts answers, averages the rating and charts satisfaction.",
+    "instructions": [
+      {
+        "id": "72dcrz",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "kfj2fy",
+        "op": "READ_FORM",
+        "args": {
+          "form": "survey-v1",
+          "into": "responses"
+        }
+      },
+      {
+        "id": "634zzr",
+        "op": "COUNT",
+        "args": {
+          "from": "responses",
+          "into": "total"
+        }
+      },
+      {
+        "id": "pnc6e2",
+        "op": "IF",
+        "args": {
+          "condition": "total == 0"
+        }
+      },
+      {
+        "id": "f5rhxd",
+        "op": "REPORT",
+        "args": {
+          "body": "Scan and verify filled survey forms first.",
+          "title": "No responses yet"
+        }
+      },
+      {
+        "id": "zfm8wy",
+        "op": "ELSE",
+        "args": {}
+      },
+      {
+        "id": "qyr4qp",
+        "op": "GROUP_BY",
+        "args": {
+          "as": "responses",
+          "by": "satisfaction",
+          "from": "responses",
+          "into": "bySatisfaction",
+          "measure": "count"
+        }
+      },
+      {
+        "id": "83zvnr",
+        "op": "CHART",
+        "args": {
+          "from": "bySatisfaction",
+          "kind": "pie",
+          "title": "Satisfaction",
+          "x": "satisfaction",
+          "y": "responses"
+        }
+      },
+      {
+        "id": "wkjvdw",
+        "op": "AVERAGE",
+        "args": {
+          "field": "rating",
+          "from": "responses",
+          "into": "avgRating"
+        }
+      },
+      {
+        "id": "2wqtwm",
+        "op": "COUNT",
+        "args": {
+          "from": "responses",
+          "into": "promoters",
+          "where": "row.recommend == true"
+        }
+      },
+      {
+        "id": "ceqdj9",
+        "op": "REPORT",
+        "args": {
+          "body": "{total} responses. Average rating {round(avgRating, 1)} / 5. {promoters} would recommend us ({round(promoters / total * 100)}%).",
+          "title": "Survey summary"
+        }
+      },
+      {
+        "id": "bhid3b",
+        "op": "TABLE",
+        "args": {
+          "from": "responses",
+          "title": "Verified responses"
+        }
+      },
+      {
+        "id": "8ypszg",
+        "op": "END_IF",
+        "args": {}
+      },
+      {
+        "id": "8k2tir",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.079Z",
+    "updatedAt": "2026-12-02T10:32:06.079Z"
+  },
+  "manifest": {
+    "inputs": [],
+    "datasets": [],
+    "forms": [
+      {
+        "instructionId": "kfj2fy",
+        "variable": "responses",
+        "formId": "survey-v1"
+      }
+    ],
+    "capabilities": [],
+    "modules": []
+  },
+  "programHash": "1589e71425bd567c7e025eb96275c38e4ff4ad5c061df102cdcc6b143498ca24",
+  "instructionsHash": "54483190f9ecb053ca928157aeffdd1c0b86e30443b83582b4a03d3658328fba",
+  "createdAt": "2026-12-02T10:32:06.083Z",
+  "generator": "PaperOS 1.0"
+}

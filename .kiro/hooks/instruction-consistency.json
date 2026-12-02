@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Instruction Consistency",
+      "trigger": "PostFileSave",
+      "description": "When the registry, runtime or compiler changes: regenerate docs/INSTRUCTION_REFERENCE.md and verify every instruction has a runtime handler, a parsable example, a printable card that round-trips, and test coverage.",
+      "matcher": "src[\\\\/]core[\\\\/](language[\\\\/]registry|runtime[\\\\/]machine|compiler[\\\\/]compile)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run --silent hook:instructions",
+        "timeout": 120
+      }
+    }
+  ]
+}

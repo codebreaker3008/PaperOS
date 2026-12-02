@@ -1,0 +1,17 @@
+name,email,region,signup,spend
+Ada Byron,ada@example.com,North,2026-01-14,420
+Charles Babbage,charles@example.com,South,2026-02-03,310
+Grace Hopper,grace@example.com,,2026-02-21,515
+Ada Byron, ADA@example.com ,North,2026-01-14,420
+Alan Turing,alan@example.com,East,2026-03-09,280
+Katherine Johnson,katherine@example.com,West,2026-03-30,610
+Herman Hollerith,herman@example,North,2026-04-02,150
+Joan Clarke,joan@example.com,,2026-04-18,
+Grace Hopper,grace@example.com,North,2026-02-21,515
+John von Neumann,,South,2026-05-01,90
+Margaret Hamilton,margaret@example.com,East,2026-05-12,705
+Dennis Ritchie,dennis@example.com,West,2026-06-07,330
+Barbara Liskov,barbara@example.com,North,2026-06-20,455
+Edsger Dijkstra,edsger@example.com,,2026-07-02,265
+Frances Allen,frances@example.com,South,2026-07-19,390
+Margaret Hamilton,margaret@example.com,East,2026-05-12,705

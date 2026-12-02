@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Quality Gate",
+      "trigger": "Stop",
+      "description": "Before the agent ends a turn: typecheck and lint the whole project; if either fails, keep working and fix it.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/quality-gate.mjs",
+        "timeout": 240
+      }
+    }
+  ]
+}

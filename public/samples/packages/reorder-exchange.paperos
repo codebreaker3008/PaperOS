@@ -1,0 +1,198 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "puwq468",
+    "name": "Inventory reorder (program exchange)",
+    "description": "A program meant to be printed, shared and rearranged: a reusable module plans reorders; a loop flags large orders.",
+    "instructions": [
+      {
+        "id": "byg5bf",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "kr4dma",
+        "op": "READ_CSV",
+        "args": {
+          "into": "stock",
+          "source": "inventory.csv"
+        }
+      },
+      {
+        "id": "u9nz85",
+        "op": "PARAMETER",
+        "args": {
+          "name": "coverWeeks",
+          "value": "2"
+        }
+      },
+      {
+        "id": "id8ita",
+        "op": "DECLARE",
+        "args": {
+          "name": "orders",
+          "type": "list"
+        }
+      },
+      {
+        "id": "imdek4",
+        "op": "MODULE",
+        "args": {
+          "name": "planOrders"
+        }
+      },
+      {
+        "id": "ekzban",
+        "op": "FILTER",
+        "args": {
+          "from": "stock",
+          "into": "orders",
+          "where": "row.onHand <= row.reorderLevel"
+        }
+      },
+      {
+        "id": "7rhdtr",
+        "op": "TRANSFORM",
+        "args": {
+          "column": "orderQty",
+          "from": "orders",
+          "into": "orders",
+          "value": "row.reorderLevel * coverWeeks - row.onHand"
+        }
+      },
+      {
+        "id": "zi7m8c",
+        "op": "TRANSFORM",
+        "args": {
+          "column": "cost",
+          "from": "orders",
+          "into": "orders",
+          "value": "round(row.orderQty * row.unitCost, 2)"
+        }
+      },
+      {
+        "id": "exznnt",
+        "op": "END_MODULE",
+        "args": {}
+      },
+      {
+        "id": "5zjpzp",
+        "op": "CALL",
+        "args": {
+          "name": "planOrders"
+        }
+      },
+      {
+        "id": "bwik52",
+        "op": "SUM",
+        "args": {
+          "field": "cost",
+          "from": "orders",
+          "into": "orderCost"
+        }
+      },
+      {
+        "id": "v75ywd",
+        "op": "FOR_EACH",
+        "args": {
+          "in": "orders",
+          "item": "line"
+        }
+      },
+      {
+        "id": "pxd2vk",
+        "op": "IF",
+        "args": {
+          "condition": "line.orderQty > 50"
+        }
+      },
+      {
+        "id": "9td4gj",
+        "op": "NOTIFY",
+        "args": {
+          "level": "warning",
+          "message": "Large order: {line.orderQty} × {line.item}"
+        }
+      },
+      {
+        "id": "3ivdwa",
+        "op": "END_IF",
+        "args": {}
+      },
+      {
+        "id": "3bgmtp",
+        "op": "END_FOR_EACH",
+        "args": {}
+      },
+      {
+        "id": "sxaj84",
+        "op": "TABLE",
+        "args": {
+          "from": "orders",
+          "title": "Reorder list"
+        }
+      },
+      {
+        "id": "edkt6m",
+        "op": "CHART",
+        "args": {
+          "from": "orders",
+          "kind": "bar",
+          "title": "Order cost by item",
+          "x": "item",
+          "y": "cost"
+        }
+      },
+      {
+        "id": "zbfis3",
+        "op": "DISPLAY",
+        "args": {
+          "label": "Total reorder cost",
+          "value": "round(orderCost, 2)"
+        }
+      },
+      {
+        "id": "yc9xb7",
+        "op": "EXPORT",
+        "args": {
+          "filename": "reorder.csv",
+          "format": "csv",
+          "from": "orders"
+        }
+      },
+      {
+        "id": "vzr4iu",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.101Z",
+    "updatedAt": "2026-12-02T10:32:06.101Z"
+  },
+  "manifest": {
+    "inputs": [],
+    "datasets": [
+      {
+        "instructionId": "kr4dma",
+        "variable": "stock",
+        "source": "inventory.csv",
+        "kind": "csv"
+      }
+    ],
+    "forms": [],
+    "capabilities": [
+      "export",
+      "notify"
+    ],
+    "modules": [
+      "planOrders"
+    ]
+  },
+  "programHash": "67b49a122621406e1f031a5ef7bd8892e787f879e4f6a212387cf35fdaea0830",
+  "instructionsHash": "5379b034c9118eb27cd21aeffb19087afb1e687d3d7bef1975d37241a6e7050e",
+  "createdAt": "2026-12-02T10:32:06.107Z",
+  "generator": "PaperOS 1.0"
+}

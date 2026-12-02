@@ -18,7 +18,7 @@ describe.runIf(RUN)('synthetic optical benchmark', () => {
     const rand = rng(20261202);
     const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
     const conditions = ['clean', 'perspective', 'shadow', 'dim-uneven', 'noise-blur'] as const;
-    const layouts = [];
+    const layouts: Array<{ n: number; condition: string; template: string; cards: number; cols: number; found: number; orderOk: boolean; warned: boolean; issues: string[]; detectMs: number }> = [];
     let observations = 0, identified = 0, misidentified = 0;
     let correctOrder = 0, flagged = 0, silentWrong = 0;
     const latencies: number[] = [];
@@ -73,7 +73,7 @@ describe.runIf(RUN)('synthetic optical benchmark', () => {
       kind: 'SYNTHETIC images (generated, not photographed)',
       date: new Date().toISOString(),
       machine: { cpu: os.cpus()[0]?.model, cores: os.cpus().length, node: process.version, platform: process.platform },
-      image: '1920×1440 px, cards 90×55 mm with 40 mm QR (ECC M), 8–12 cards per image',
+      image: '1920×1440 px, cards 90×55 mm with 40 mm QR (ECC M), 9–12 cards per image',
       observations,
       identificationRate: identified / observations,
       misidentifiedCodes: misidentified,

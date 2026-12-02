@@ -1,6 +1,6 @@
 {
   "kind": "SYNTHETIC images (generated, not photographed)",
-  "date": "2026-12-02T07:18:26.562Z",
+  "date": "2026-12-02T09:39:27.465Z",
   "machine": {
     "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
     "cores": 8,
@@ -16,9 +16,9 @@
   "incorrectButFlagged": 0,
   "silentIncorrect": 0,
   "detectLatencyMs": {
-    "median": 941,
-    "p95": 1275,
-    "max": 1388
+    "median": 176,
+    "p95": 3729,
+    "max": 4086
   },
   "byCondition": [
     {
@@ -68,7 +68,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1385
+      "detectMs": 1340
     },
     {
       "n": 1,
@@ -80,7 +80,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 915
+      "detectMs": 175
     },
     {
       "n": 2,
@@ -92,7 +92,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 874
+      "detectMs": 240
     },
     {
       "n": 3,
@@ -104,7 +104,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 759
+      "detectMs": 125
     },
     {
       "n": 4,
@@ -116,7 +116,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1033
+      "detectMs": 4086
     },
     {
       "n": 5,
@@ -128,7 +128,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 881
+      "detectMs": 152
     },
     {
       "n": 6,
@@ -140,7 +140,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1056
+      "detectMs": 128
     },
     {
       "n": 7,
@@ -152,7 +152,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 894
+      "detectMs": 217
     },
     {
       "n": 8,
@@ -164,7 +164,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 941
+      "detectMs": 163
     },
     {
       "n": 9,
@@ -176,7 +176,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 925
+      "detectMs": 3550
     },
     {
       "n": 10,
@@ -188,7 +188,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 900
+      "detectMs": 136
     },
     {
       "n": 11,
@@ -200,7 +200,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1177
+      "detectMs": 158
     },
     {
       "n": 12,
@@ -212,7 +212,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 915
+      "detectMs": 134
     },
     {
       "n": 13,
@@ -224,7 +224,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 873
+      "detectMs": 382
     },
     {
       "n": 14,
@@ -236,7 +236,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1162
+      "detectMs": 3729
     },
     {
       "n": 15,
@@ -248,7 +248,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 783
+      "detectMs": 374
     },
     {
       "n": 16,
@@ -260,7 +260,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 768
+      "detectMs": 213
     },
     {
       "n": 17,
@@ -272,7 +272,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1081
+      "detectMs": 138
     },
     {
       "n": 18,
@@ -284,7 +284,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 743
+      "detectMs": 199
     },
     {
       "n": 19,
@@ -296,7 +296,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1006
+      "detectMs": 3430
     },
     {
       "n": 20,
@@ -308,7 +308,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1049
+      "detectMs": 167
     },
     {
       "n": 21,
@@ -320,7 +320,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 845
+      "detectMs": 144
     },
     {
       "n": 22,
@@ -332,7 +332,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 906
+      "detectMs": 152
     },
     {
       "n": 23,
@@ -344,7 +344,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1134
+      "detectMs": 128
     },
     {
       "n": 24,
@@ -356,7 +356,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1323
+      "detectMs": 3765
     },
     {
       "n": 25,
@@ -368,7 +368,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1083
+      "detectMs": 135
     },
     {
       "n": 26,
@@ -380,7 +380,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 992
+      "detectMs": 212
     },
     {
       "n": 27,
@@ -392,7 +392,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 863
+      "detectMs": 179
     },
     {
       "n": 28,
@@ -404,7 +404,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1158
+      "detectMs": 313
     },
     {
       "n": 29,
@@ -416,7 +416,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 834
+      "detectMs": 3788
     },
     {
       "n": 30,
@@ -428,7 +428,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 923
+      "detectMs": 113
     },
     {
       "n": 31,
@@ -440,7 +440,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 771
+      "detectMs": 129
     },
     {
       "n": 32,
@@ -452,7 +452,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1018
+      "detectMs": 221
     },
     {
       "n": 33,
@@ -464,7 +464,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 780
+      "detectMs": 159
     },
     {
       "n": 34,
@@ -476,7 +476,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1111
+      "detectMs": 3520
     },
     {
       "n": 35,
@@ -488,7 +488,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 901
+      "detectMs": 151
     },
     {
       "n": 36,
@@ -500,7 +500,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 731
+      "detectMs": 134
     },
     {
       "n": 37,
@@ -512,7 +512,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1028
+      "detectMs": 283
     },
     {
       "n": 38,
@@ -524,7 +524,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 772
+      "detectMs": 190
     },
     {
       "n": 39,
@@ -536,7 +536,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1275
+      "detectMs": 246
     },
     {
       "n": 40,
@@ -548,7 +548,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 883
+      "detectMs": 155
     },
     {
       "n": 41,
@@ -560,7 +560,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1020
+      "detectMs": 135
     },
     {
       "n": 42,
@@ -572,7 +572,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1014
+      "detectMs": 176
     },
     {
       "n": 43,
@@ -584,7 +584,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1024
+      "detectMs": 146
     },
     {
       "n": 44,
@@ -596,7 +596,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 768
+      "detectMs": 3193
     },
     {
       "n": 45,
@@ -608,7 +608,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 802
+      "detectMs": 143
     },
     {
       "n": 46,
@@ -620,7 +620,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1254
+      "detectMs": 130
     },
     {
       "n": 47,
@@ -632,7 +632,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1265
+      "detectMs": 255
     },
     {
       "n": 48,
@@ -644,7 +644,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1209
+      "detectMs": 159
     },
     {
       "n": 49,
@@ -656,7 +656,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1388
+      "detectMs": 2139
     }
   ]
 }

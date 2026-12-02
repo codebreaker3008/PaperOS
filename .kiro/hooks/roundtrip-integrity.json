@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Round-Trip Integrity",
+      "trigger": "PostFileSave",
+      "description": "When serialization, printing, optical decoding or diffing changes: run property-based round-trip tests and the synthetic optical gate/failure-mode tests.",
+      "matcher": "src[\\\\/]core[\\\\/](serialization|optical|print|versioning)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run tests/property tests/optical/failure-modes.test.ts tests/optical/gate.test.ts",
+        "timeout": 300
+      }
+    }
+  ]
+}

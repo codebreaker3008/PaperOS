@@ -1,18 +1,28 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
+/** Strict Content-Security-Policy for production builds (dev needs inline HMR scripts). */
+const CSP =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+const csp = (): Plugin => ({
+  name: 'paperos-csp',
+  apply: 'build',
+  transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+});
+
 export default defineConfig({
   base: './',
   plugins: [
+    csp(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'samples/**/*'],
+      includeAssets: ['favicon.svg', 'theme.js'],
       manifest: {
         name: 'PaperOS',
         short_name: 'PaperOS',
@@ -24,8 +34,17 @@ export default defineConfig({
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,wasm,woff2,png,jpg,csv,json,paperos}'],
+        globPatterns: ['**/*.{js,css,html,svg,wasm,woff2,csv,paperos}'],
+        globIgnores: ['**/samples/**/*.png', '**/screenshots/**'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/(samples|screenshots)\/.*\.png$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'paperos-samples', expiration: { maxEntries: 40 } },
+          },
+        ],
       },
     }),
   ],

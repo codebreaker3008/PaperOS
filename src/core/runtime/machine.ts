@@ -44,7 +44,8 @@ export class Machine {
   readonly storeWrites: Record<string, Value> = {};
   readonly breakpoints: Set<string>;
   readonly now: string;
-
+  /** True when the last `run()` stopped because it reached a breakpoint. */
+  hitBreakpoint = false;
   private scopes: Array<Map<string, Value>>;
   private readonly globals: Map<string, Value>;
   private readonly calls: CallFrame[] = [];
@@ -97,12 +98,14 @@ export class Machine {
   run(maxOps = Infinity): RunStatus {
     if (this.done) return this.status;
     this.status = 'running';
+    this.hitBreakpoint = false;
     let n = 0;
     while (!this.done && n < maxOps) {
       const op = this.code[this.pc];
       if (op && !this.skipBreakpointOnce && this.breakpoints.has(this.ins[op.idx].id)) {
         this.status = 'paused';
         this.skipBreakpointOnce = true;
+        this.hitBreakpoint = true;
         return this.status;
       }
       this.skipBreakpointOnce = false;

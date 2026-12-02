@@ -1,0 +1,240 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "pfz32nq",
+    "name": "Quote generator (PaperApp)",
+    "description": "An interactive app: enter client, hours and tier; it calculates a quote with tax and offers a download.",
+    "instructions": [
+      {
+        "id": "7w83em",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "wcf5zy",
+        "op": "FORM",
+        "args": {
+          "description": "Estimate a project price in seconds.",
+          "title": "Quote generator"
+        }
+      },
+      {
+        "id": "dtwcxi",
+        "op": "TEXT_INPUT",
+        "args": {
+          "default": "Acme Ltd",
+          "label": "Client name",
+          "name": "client"
+        }
+      },
+      {
+        "id": "mkksej",
+        "op": "NUMBER_INPUT",
+        "args": {
+          "default": 12,
+          "label": "Estimated hours",
+          "max": 2000,
+          "min": 1,
+          "name": "hours"
+        }
+      },
+      {
+        "id": "jxn56a",
+        "op": "SELECT",
+        "args": {
+          "default": "standard",
+          "label": "Service tier",
+          "name": "tier",
+          "options": "standard, priority, rush"
+        }
+      },
+      {
+        "id": "juzfsf",
+        "op": "CHECKBOX",
+        "args": {
+          "label": "Include 30-day support (+10%)",
+          "name": "support"
+        }
+      },
+      {
+        "id": "2esn6h",
+        "op": "BUTTON",
+        "args": {
+          "label": "Calculate quote"
+        }
+      },
+      {
+        "id": "8tziqw",
+        "op": "PARAMETER",
+        "args": {
+          "name": "rate",
+          "value": "60"
+        }
+      },
+      {
+        "id": "sxh24m",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "if(tier == \"rush\", 1.5, if(tier == \"priority\", 1.25, 1))",
+          "into": "multiplier"
+        }
+      },
+      {
+        "id": "jc433u",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "round(hours * rate * multiplier, 2)",
+          "into": "base"
+        }
+      },
+      {
+        "id": "729j2q",
+        "op": "DECLARE",
+        "args": {
+          "name": "supportFee",
+          "type": "number",
+          "value": "0"
+        }
+      },
+      {
+        "id": "jrsigc",
+        "op": "IF",
+        "args": {
+          "condition": "support"
+        }
+      },
+      {
+        "id": "p4r6p3",
+        "op": "SET",
+        "args": {
+          "name": "supportFee",
+          "value": "round(base * 0.1, 2)"
+        }
+      },
+      {
+        "id": "pxyi8z",
+        "op": "END_IF",
+        "args": {}
+      },
+      {
+        "id": "as84yc",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "round((base + supportFee) * 0.18, 2)",
+          "into": "tax"
+        }
+      },
+      {
+        "id": "zwkmuc",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "round(base + supportFee + tax, 2)",
+          "into": "total"
+        }
+      },
+      {
+        "id": "b9zjf7",
+        "op": "DISPLAY",
+        "args": {
+          "label": "Total including 18% tax",
+          "value": "fixed(total, 2)"
+        }
+      },
+      {
+        "id": "xrye98",
+        "op": "REPORT",
+        "args": {
+          "body": "Client {client}: {hours} h × {rate}/h × {multiplier} ({tier}) = {fixed(base, 2)}. Support: {fixed(supportFee, 2)}. Tax: {fixed(tax, 2)}. Total: {fixed(total, 2)}.",
+          "title": "Quote"
+        }
+      },
+      {
+        "id": "v2wa7t",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "concat(\"Quote for \", client, \": \", hours, \" h, \", tier, \", total \", fixed(total, 2))",
+          "into": "quoteText"
+        }
+      },
+      {
+        "id": "krq8kv",
+        "op": "DOWNLOAD",
+        "args": {
+          "filename": "quote.txt",
+          "format": "txt",
+          "from": "quoteText",
+          "label": "Download quote"
+        }
+      },
+      {
+        "id": "7kgurr",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.085Z",
+    "updatedAt": "2026-12-02T10:32:06.085Z"
+  },
+  "manifest": {
+    "inputs": [
+      {
+        "instructionId": "dtwcxi",
+        "op": "TEXT_INPUT",
+        "name": "client",
+        "type": "text",
+        "label": "Client name",
+        "default": "Acme Ltd"
+      },
+      {
+        "instructionId": "mkksej",
+        "op": "NUMBER_INPUT",
+        "name": "hours",
+        "type": "number",
+        "label": "Estimated hours",
+        "default": 12,
+        "min": 1,
+        "max": 2000
+      },
+      {
+        "instructionId": "jxn56a",
+        "op": "SELECT",
+        "name": "tier",
+        "type": "text",
+        "label": "Service tier",
+        "default": "standard",
+        "options": [
+          "standard",
+          "priority",
+          "rush"
+        ]
+      },
+      {
+        "instructionId": "juzfsf",
+        "op": "CHECKBOX",
+        "name": "support",
+        "type": "bool",
+        "label": "Include 30-day support (+10%)",
+        "default": false
+      }
+    ],
+    "datasets": [],
+    "forms": [],
+    "capabilities": [
+      "export"
+    ],
+    "modules": [],
+    "app": {
+      "title": "Quote generator",
+      "description": "Estimate a project price in seconds.",
+      "button": "Calculate quote",
+      "instructionId": "wcf5zy"
+    }
+  },
+  "programHash": "0faf0ee6e8731f89108f3326fe42c797024f788ebb9746dd70e754ae6a18002a",
+  "instructionsHash": "f80471a09a4e8f49ac423791596b3045f3a77cff60b4af86453ce7c1e126af4b",
+  "createdAt": "2026-12-02T10:32:06.093Z",
+  "generator": "PaperOS 1.0"
+}

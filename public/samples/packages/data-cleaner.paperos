@@ -1,0 +1,153 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "pdx25ri",
+    "name": "Data cleaner",
+    "description": "Normalizes emails, drops invalid addresses, removes duplicates, fills missing regions and exports a clean CSV.",
+    "instructions": [
+      {
+        "id": "wmfya7",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "n5apsc",
+        "op": "READ_CSV",
+        "args": {
+          "into": "raw",
+          "source": "contacts.csv"
+        }
+      },
+      {
+        "id": "wdne9e",
+        "op": "COUNT",
+        "args": {
+          "from": "raw",
+          "into": "before"
+        }
+      },
+      {
+        "id": "y254j7",
+        "op": "TRANSFORM",
+        "args": {
+          "column": "email",
+          "from": "raw",
+          "into": "normalized",
+          "value": "lower(trim(coalesce(row.email, \"\")))"
+        }
+      },
+      {
+        "id": "9mu4nx",
+        "op": "VALIDATE",
+        "args": {
+          "action": "drop",
+          "from": "normalized",
+          "into": "withEmail",
+          "rejected": "noEmail",
+          "rule": "contains(row.email, \"@\") and contains(row.email, \".\")"
+        }
+      },
+      {
+        "id": "59riu6",
+        "op": "DEDUPLICATE",
+        "args": {
+          "by": "email",
+          "from": "withEmail",
+          "into": "unique"
+        }
+      },
+      {
+        "id": "7zqga3",
+        "op": "FILL_MISSING",
+        "args": {
+          "column": "region",
+          "from": "unique",
+          "into": "filled",
+          "value": "\"Unknown\""
+        }
+      },
+      {
+        "id": "asddgf",
+        "op": "FILL_MISSING",
+        "args": {
+          "column": "spend",
+          "from": "filled",
+          "into": "filled",
+          "value": "0"
+        }
+      },
+      {
+        "id": "xwfbp9",
+        "op": "SELECT_COLUMNS",
+        "args": {
+          "columns": "name, email, region, spend",
+          "from": "filled",
+          "into": "clean"
+        }
+      },
+      {
+        "id": "hzskj4",
+        "op": "COUNT",
+        "args": {
+          "from": "clean",
+          "into": "after"
+        }
+      },
+      {
+        "id": "k8qwsz",
+        "op": "REPORT",
+        "args": {
+          "body": "{before} rows in, {after} clean rows out. {len(noEmail)} rows had no valid email; {before - len(noEmail) - after} duplicates were removed.",
+          "title": "Cleaning summary"
+        }
+      },
+      {
+        "id": "pbamjc",
+        "op": "TABLE",
+        "args": {
+          "from": "clean",
+          "title": "Clean contacts"
+        }
+      },
+      {
+        "id": "abpxsj",
+        "op": "EXPORT",
+        "args": {
+          "filename": "contacts-clean.csv",
+          "format": "csv",
+          "from": "clean"
+        }
+      },
+      {
+        "id": "bqb9tr",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.095Z",
+    "updatedAt": "2026-12-02T10:32:06.095Z"
+  },
+  "manifest": {
+    "inputs": [],
+    "datasets": [
+      {
+        "instructionId": "n5apsc",
+        "variable": "raw",
+        "source": "contacts.csv",
+        "kind": "csv"
+      }
+    ],
+    "forms": [],
+    "capabilities": [
+      "export"
+    ],
+    "modules": []
+  },
+  "programHash": "f304eb45893aa59977b70d1145c523f33ddf3fcc91a443f506b8978a6173a5d3",
+  "instructionsHash": "2946a0dbab6112de250c35e85d67ffc21e62541bc6496970aba015438b55c165",
+  "createdAt": "2026-12-02T10:32:06.099Z",
+  "generator": "PaperOS 1.0"
+}

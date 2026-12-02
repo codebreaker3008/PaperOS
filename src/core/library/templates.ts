@@ -115,7 +115,7 @@ export const TEMPLATES: Template[] = [
       ['CALCULATE', { into: 'tax', expr: 'round((base + supportFee) * 0.18, 2)' }],
       ['CALCULATE', { into: 'total', expr: 'round(base + supportFee + tax, 2)' }],
       ['DISPLAY', { value: 'fixed(total, 2)', label: 'Total including 18% tax' }],
-      ['REPORT', { title: 'Quote for {client}', body: '{hours} h × {rate}/h × {multiplier} ({tier}) = {fixed(base, 2)}. Support: {fixed(supportFee, 2)}. Tax: {fixed(tax, 2)}. Total: {fixed(total, 2)}.' }],
+      ['REPORT', { title: 'Quote', body: 'Client {client}: {hours} h × {rate}/h × {multiplier} ({tier}) = {fixed(base, 2)}. Support: {fixed(supportFee, 2)}. Tax: {fixed(tax, 2)}. Total: {fixed(total, 2)}.' }],
       ['CALCULATE', { into: 'quoteText', expr: 'concat("Quote for ", client, ": ", hours, " h, ", tier, ", total ", fixed(total, 2))' }],
       ['DOWNLOAD', { from: 'quoteText', format: 'txt', filename: 'quote.txt', label: 'Download quote' }],
       ['END'],

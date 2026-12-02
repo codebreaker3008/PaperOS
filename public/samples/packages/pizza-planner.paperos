@@ -1,0 +1,104 @@
+{
+  "format": "paperos.package",
+  "formatVersion": 1,
+  "program": {
+    "format": "paperos.program",
+    "schemaVersion": 1,
+    "id": "pj7y7u5",
+    "name": "Pizza planner (starter deck)",
+    "description": "Nine cards. Asks how many people are coming and decides how many pizzas to order.",
+    "instructions": [
+      {
+        "id": "nfebhg",
+        "op": "START",
+        "args": {}
+      },
+      {
+        "id": "39ncg7",
+        "op": "INPUT",
+        "args": {
+          "default": "6",
+          "label": "How many people?",
+          "name": "people",
+          "type": "number"
+        }
+      },
+      {
+        "id": "8g6kq5",
+        "op": "PARAMETER",
+        "args": {
+          "name": "slicesEach",
+          "value": "3"
+        }
+      },
+      {
+        "id": "9hhqxd",
+        "op": "CALCULATE",
+        "args": {
+          "expr": "ceil(people * slicesEach / 8)",
+          "into": "pizzas"
+        }
+      },
+      {
+        "id": "p7g5nt",
+        "op": "IF",
+        "args": {
+          "condition": "pizzas > 4"
+        }
+      },
+      {
+        "id": "n5gyxe",
+        "op": "DISPLAY",
+        "args": {
+          "label": "Big party",
+          "value": "concat(\"Order \", pizzas, \" large pizzas and ask for a discount\")"
+        }
+      },
+      {
+        "id": "pquyff",
+        "op": "ELSE",
+        "args": {}
+      },
+      {
+        "id": "t2m7uy",
+        "op": "DISPLAY",
+        "args": {
+          "label": "Small group",
+          "value": "concat(\"Order \", pizzas, \" pizzas\")"
+        }
+      },
+      {
+        "id": "utimqj",
+        "op": "END_IF",
+        "args": {}
+      },
+      {
+        "id": "tgbx5f",
+        "op": "END",
+        "args": {}
+      }
+    ],
+    "createdAt": "2026-12-02T10:32:06.067Z",
+    "updatedAt": "2026-12-02T10:32:06.067Z"
+  },
+  "manifest": {
+    "inputs": [
+      {
+        "instructionId": "39ncg7",
+        "op": "INPUT",
+        "name": "people",
+        "type": "number",
+        "label": "How many people?",
+        "default": 6
+      }
+    ],
+    "datasets": [],
+    "forms": [],
+    "capabilities": [],
+    "modules": []
+  },
+  "programHash": "9f9691fd0ddb221aa230e50124f4b40955a51584d6b8f65d0c036427693ce391",
+  "instructionsHash": "73fef09600042383668e82cace60c6f8bf41f6742e0d4b347f90be3e105373ee",
+  "createdAt": "2026-12-02T10:32:06.071Z",
+  "generator": "PaperOS 1.0"
+}

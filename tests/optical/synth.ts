@@ -43,8 +43,8 @@ export class Scene {
     this.push({ kind: 'circle', T: place(cx - r, cy - r, 0), r, gray, ring }, 2 * r, 2 * r);
   }
   /** QR square of `size` mm including a 2-module quiet zone, like the printed codes. */
-  qr(T: Affine, size: number, text: string) {
-    this.push({ kind: 'qr', T, size, m: qrMatrix(text) }, size, size);
+  qr(T: Affine, size: number, text: string, ecc: 'L' | 'M' = 'M') {
+    this.push({ kind: 'qr', T, size, m: qrMatrix(text, ecc) }, size, size);
   }
   /** Card exactly as printed: parchment body with the QR at the printed offset. */
   card(x: number, y: number, deg: number, text: string, cardGeom = { w: 90, h: 55, qx: 4, qy: 8, qs: 40 }) {

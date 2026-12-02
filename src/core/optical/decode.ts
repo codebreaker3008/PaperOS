@@ -1,5 +1,6 @@
 import { readBarcodes, type ReaderOptions } from 'zxing-wasm/reader';
 import type { Detection } from './reconstruct';
+import { decodeCard, decodeManifest, MANIFEST_PREFIX } from './payload';
 
 export interface ImageLike {
   data: Uint8ClampedArray;
@@ -62,6 +63,39 @@ export function upscale2(img: ImageLike): ImageLike {
   return { data: out, width: w, height: h };
 }
 
+/**
+ * True when the decoded codes show that nothing is missing: all cards of a printed deck
+ * (cards carry the deck size), or every instruction of a single-page program package.
+ */
+export function detectionsComplete(dets: Detection[]): boolean {
+  const ids = new Map<string, Set<string>>();
+  let deck = 0;
+  const seqs = new Set<number>();
+  let total = -1;
+  let pages = 0;
+  for (const d of dets) {
+    if (d.text.startsWith(MANIFEST_PREFIX)) {
+      const m = decodeManifest(d.text);
+      if (m.ok) {
+        total = m.value.count;
+        pages = m.value.pages;
+      }
+      continue;
+    }
+    const c = decodeCard(d.text);
+    if (!c.ok) continue;
+    if (c.value.seq !== undefined) seqs.add(c.value.seq);
+    else if (c.value.programId && c.value.deckSize) {
+      deck = Math.max(deck, c.value.deckSize);
+      if (!ids.has(c.value.programId)) ids.set(c.value.programId, new Set());
+      ids.get(c.value.programId)!.add(c.value.instruction.id);
+    }
+  }
+  if (total >= 0) return pages === 1 && seqs.size === total;
+  if (deck > 0) return [...ids.values()].some((s) => s.size >= deck);
+  return false;
+}
+
 /** Local-contrast normalization: helps with uneven light and shadows. */
 export function normalizeLighting(img: ImageLike, radius = 24): ImageLike {
   const { width: w, height: h, data } = img;
@@ -95,7 +129,7 @@ export function normalizeLighting(img: ImageLike, radius = 24): ImageLike {
  * Detects every QR code in an image. Runs a second pass on a lighting-normalized copy and
  * merges results, which recovers codes in shadows. Positions are in original pixels.
  */
-export async function detectCodes(img: ImageLike, imageIndex = 0, opts: { extraPasses?: boolean } = {}): Promise<{ detections: Detection[]; passes: number; ms: number }> {
+export async function detectCodes(img: ImageLike, imageIndex = 0, opts: { extraPasses?: boolean; isComplete?: (d: Detection[]) => boolean } = {}): Promise<{ detections: Detection[]; passes: number; ms: number }> {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const results: Detection[] = [];
   const add = (rs: Awaited<ReturnType<typeof readBarcodes>>, scale: number) => {
@@ -116,7 +150,7 @@ export async function detectCodes(img: ImageLike, imageIndex = 0, opts: { extraP
   };
   let passes = 1;
   add(await readBarcodes({ data: img.data, width: img.width, height: img.height, colorSpace: 'srgb' } as ImageData, OPTIONS), 1);
-  if (opts.extraPasses !== false) {
+  if (opts.extraPasses !== false && !(opts.isComplete ?? detectionsComplete)(results)) {
     // Pass 2: lighting-normalized copy — recovers codes in shadows and uneven light.
     const factor = Math.max(1, Math.round(Math.max(img.width, img.height) / 1800));
     const base = factor > 1 ? downscale(img, factor) : img;
@@ -124,8 +158,10 @@ export async function detectCodes(img: ImageLike, imageIndex = 0, opts: { extraP
     add(await readBarcodes({ data: norm.data, width: norm.width, height: norm.height, colorSpace: 'srgb' } as ImageData, OPTIONS), factor);
     passes++;
     // Pass 3: 2× bilinear upscale — recovers small, blurred or noisy codes (measured on the
-    // synthetic noise+blur corpus, see docs/TESTING_AND_BENCHMARKS.md).
-    if (Math.max(img.width, img.height) <= 2600) {
+    // synthetic noise+blur corpus, see docs/TESTING_AND_BENCHMARKS.md). Skipped when the codes
+    // themselves prove nothing is missing (e.g. every card of a printed deck was found).
+    const complete = (opts.isComplete ?? detectionsComplete)(results);
+    if (!complete && Math.max(img.width, img.height) <= 2600) {
       const up = upscale2(img);
       add(await readBarcodes({ data: up.data, width: up.width, height: up.height, colorSpace: 'srgb' } as ImageData, OPTIONS), 0.5);
       passes++;

@@ -57,14 +57,36 @@ export function cardMarkup(ins: Instruction, opts: CardOptions = {}): CardRender
   const W = CARD.width;
   const H = CARD.height;
   const c = CARD.cornerCut;
-  const lines = paramLines(ins).slice(0, 5);
+  const lines = paramLines(ins);
   const blockNote = spec?.block?.role === 'open' ? `Opens a block · close with ${spec.op === 'IF' ? 'END_IF' : 'END_' + spec.op}` : spec?.block?.role === 'close' ? 'Closes the open block' : spec?.block?.role === 'middle' ? 'Switches to the false branch' : '';
   const tx = CARD.textX;
-  let y = 19;
-  const paramSvg = lines
-    .map((l) => {
-      const out = `<text x="${tx}" y="${y}" font-family="IBM Plex Mono, Consolas, monospace" font-size="2.5" fill="#3a3a3a"><tspan font-weight="600">${xmlEscape(clip(l.label, 16))}:</tspan> ${xmlEscape(clip(l.value, 30 - Math.min(16, l.label.length)))}</text>`;
-      y += 4.1;
+  // Text column is 38 mm wide; 2.4 mm mono ≈ 1.45 mm per char → 26 chars per line.
+  const PER_LINE = 26;
+  const MAX_LINES = blockNote ? 6 : 7;
+  const rows: Array<{ label?: string; text: string }> = [];
+  for (const l of lines) {
+    const label = clip(l.label, 14);
+    const first = PER_LINE - label.length - 2;
+    const v = l.value.replace(/\s+/g, ' ');
+    rows.push({ label, text: v.slice(0, first) });
+    let rest = v.slice(first);
+    let extra = 0;
+    while (rest && extra < 1) {
+      rows.push({ text: rest.slice(0, PER_LINE - 2) });
+      rest = rest.slice(PER_LINE - 2);
+      extra++;
+    }
+    if (rest) rows[rows.length - 1].text = rows[rows.length - 1].text.slice(0, -1) + '…';
+  }
+  if (rows.length > MAX_LINES) {
+    rows.length = MAX_LINES;
+    rows[MAX_LINES - 1] = { text: '… full settings are in the code' };
+  }
+  let y = 18.6;
+  const paramSvg = rows
+    .map((r) => {
+      const out = `<text x="${tx}" y="${y}" font-family="IBM Plex Mono, Consolas, monospace" font-size="2.4" fill="#3a3a3a">${r.label ? `<tspan font-weight="600">${xmlEscape(r.label)}:</tspan> ` : '  '}${xmlEscape(r.text)}</text>`;
+      y += 3.6;
       return out;
     })
     .join('');
@@ -73,7 +95,7 @@ export function cardMarkup(ins: Instruction, opts: CardOptions = {}): CardRender
   for (let k = 0; k < 18; k++) {
     const code = (spec?.op ?? ins.op).charCodeAt(k % (spec?.op ?? ins.op).length) + k * 7;
     if (code % 3 === 0) continue;
-    holes += `<rect x="${tx + k * 2.1}" y="${H - 7.2}" width="1.1" height="2.6" rx="0.3" fill="none" stroke="#b9ad93" stroke-width="0.25"/>`;
+    holes += `<rect x="${tx + k * 2.1}" y="${H - 7.4}" width="1" height="2.2" rx="0.4" fill="#e4d9c0"/>`;
   }
   const svg =
     `<path d="M${c} 0H${W - 2}a2 2 0 0 1 2 2V${H - 2}a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V${c}Z" fill="#F6EFDF" stroke="#CBBE9F" stroke-width="0.3"/>` +
@@ -82,7 +104,7 @@ export function cardMarkup(ins: Instruction, opts: CardOptions = {}): CardRender
     `<text x="${W - 5.5}" y="7.3" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="2.3" fill="#fff">${opts.position !== undefined ? '#' + opts.position : ''}</text>` +
     `<text x="${tx}" y="14.6" font-family="Space Grotesk, Arial, sans-serif" font-size="4.6" font-weight="700" fill="#1b1f24">${xmlEscape(clip(ins.op, 15))}</text>` +
     paramSvg +
-    (blockNote ? `<text x="${tx}" y="${Math.min(y + 0.4, H - 10)}" font-family="Inter, Arial, sans-serif" font-size="2.2" font-style="italic" fill="${accent}">${xmlEscape(blockNote)}</text>` : '') +
+    (blockNote ? `<text x="${tx}" y="${Math.min(y + 0.2, H - 9.2)}" font-family="Inter, Arial, sans-serif" font-size="2.2" font-style="italic" fill="${accent}">${xmlEscape(blockNote)}</text>` : '') +
     holes +
     `<text x="${tx}" y="${H - 2.4}" font-family="IBM Plex Mono, monospace" font-size="2.1" fill="#6b6455">PaperOS · PO${1} · id ${xmlEscape(ins.id)} · ${payload.slice(-8)}</text>` +
     `<rect x="${CARD.qr.x}" y="${CARD.qr.y}" width="${CARD.qr.size}" height="${CARD.qr.size}" fill="#FFFFFF"/>` +

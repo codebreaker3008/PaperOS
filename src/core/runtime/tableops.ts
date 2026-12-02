@@ -65,18 +65,23 @@ export function roundFloat(n: number): number {
   return Math.round(n * 1e9) / 1e9;
 }
 
+function isEmptyCell(v: Value): boolean {
+  return v === null || v === '';
+}
+
 function cmpValues(a: Value, b: Value): number {
-  if (a === null || a === '') return b === null || b === '' ? 0 : 1; // empties last
-  if (b === null || b === '') return -1;
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   return toText(a).localeCompare(toText(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 
+/** Stable sort; empty cells always go last, in either order. */
 export function sortRows(rows: Value[], col: string, order: 'asc' | 'desc', what: string): Value[] {
   const keyed = rows.map((r, k) => ({ r, k, v: isRecord(r) ? field(r, col, what) : r }));
   keyed.sort((x, y) => {
+    const ex = isEmptyCell(x.v), ey = isEmptyCell(y.v);
+    if (ex || ey) return ex === ey ? x.k - y.k : ex ? 1 : -1;
     const c = cmpValues(x.v, y.v);
-    return (order === 'desc' ? -c : c) || x.k - y.k; // stable
+    return (order === 'desc' ? -c : c) || x.k - y.k;
   });
   return keyed.map((x) => x.r);
 }

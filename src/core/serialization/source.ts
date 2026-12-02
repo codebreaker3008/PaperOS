@@ -9,7 +9,7 @@ import { normalizeInstruction } from './canonical';
  * Indentation is cosmetic. Lines starting with "--" are comments.
  */
 
-const BARE = /^[A-Za-z0-9_.\-]+$/;
+const BARE = /^[A-Za-z0-9_.-]+$/;
 
 function formatValue(v: ArgValue): string {
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);

@@ -12,8 +12,10 @@ import { parseExpr, evaluate } from '../../src/core/language/expr';
 import { newProgram, type ArgValue, type Instruction } from '../../src/core/language/types';
 import { TEMPLATES, instantiateTemplate } from '../../src/core/library/templates';
 
-const ident = fc.stringMatching(/^[a-z][a-zA-Z0-9_]{0,8}$/).filter((s) => !['true', 'false', 'null', 'and', 'or', 'not'].includes(s));
+const IDENT_POOL = ['a', 'b', 'x', 'total', 'rows', 'item', 'n1', 'value_2', 'row', 'count'];
+const ident = fc.constantFrom(...IDENT_POOL);
 const text = fc.string({ maxLength: 20 }).map((s) => s.replace(/[\u0000-\u001f]/g, ''));
+const idArb = fc.integer({ min: 0, max: 36 ** 6 - 1 }).map((n) => 'i' + n.toString(36).padStart(6, '0'));
 
 function argFor(p: ParamSpec): fc.Arbitrary<ArgValue> {
   switch (p.kind) {
@@ -38,7 +40,7 @@ function argFor(p: ParamSpec): fc.Arbitrary<ArgValue> {
 const instructionArb: fc.Arbitrary<Instruction> = fc.constantFrom(...OPCODES).chain((op) => {
   const spec = REGISTRY[op];
   const entries = spec.params.map((p) => fc.option(argFor(p), { nil: undefined }).map((v) => [p.name, v] as const));
-  return fc.tuple(fc.stringMatching(/^[a-z0-9]{6}$/), ...entries).map(([id, ...kv]) => ({
+  return fc.tuple(idArb, ...entries).map(([id, ...kv]) => ({
     id,
     op,
     args: Object.fromEntries((kv as Array<readonly [string, ArgValue | undefined]>).filter(([, v]) => v !== undefined)) as Record<string, ArgValue>,

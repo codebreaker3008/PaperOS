@@ -1,0 +1,73 @@
+/* PaperOS design tokens. Contrast ratios checked against --surface (see docs/ACCESSIBILITY.md). */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111820;
+  --surface: #18212b;
+  --surface-2: #202d39;
+  --surface-3: #283745;
+  --line: #2e3d4b;
+  --line-strong: #3d5062;
+  --text: #e8edf2;
+  --muted: #9aabbb;
+  --faint: #8599ac;
+  --accent: #c4a16e;
+  --accent-ink: #1a1408;
+  --exec: #4fb394;
+  --exec-ink: #071a13;
+  --exec-bg: #173a30;
+  --info: #6aa7dc;
+  --info-bg: #17304a;
+  --warn: #e0a64a;
+  --warn-bg: #3d2e12;
+  --error: #ec7d72;
+  --error-bg: #46201d;
+  --parchment: #f3ebd9;
+  --parchment-ink: #1b1f24;
+  --focus: #e3c48f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 14px rgb(0 0 0 / 0.25);
+  --cat-structure: #8d98a5;
+  --cat-input: #6aa7dc;
+  --cat-variables: #a98bd6;
+  --cat-logic: #e0a64a;
+  --cat-data: #4fb394;
+  --cat-action: #e08a74;
+  --cat-output: #d4b36f;
+  --cat-app: #6cb3d6;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2efe8;
+  --surface: #ffffff;
+  --surface-2: #f7f5f0;
+  --surface-3: #ece8df;
+  --line: #ddd6c8;
+  --line-strong: #c4baa6;
+  --text: #182029;
+  --muted: #55626f;
+  --faint: #5e6a76;
+  --accent: #8a6630;
+  --accent-ink: #ffffff;
+  --exec: #23735a;
+  --exec-ink: #ffffff;
+  --exec-bg: #e2f2ec;
+  --info: #2a669c;
+  --info-bg: #e3eef8;
+  --warn: #8c5c0f;
+  --warn-bg: #f8eedb;
+  --error: #ad3328;
+  --error-bg: #f9e4e1;
+  --parchment: #f3ebd9;
+  --parchment-ink: #1b1f24;
+  --focus: #8a6630;
+  --shadow: 0 1px 2px rgb(40 30 10 / 0.08), 0 4px 14px rgb(40 30 10 / 0.08);
+  --cat-structure: #5b6470;
+  --cat-input: #2f6fa8;
+  --cat-variables: #6e4fa0;
+  --cat-logic: #9a6614;
+  --cat-data: #23735a;
+  --cat-action: #a2513f;
+  --cat-output: #7d5f22;
+  --cat-app: #2f6a8c;
+}
