@@ -1,24 +1,24 @@
 {
   "kind": "SYNTHETIC images (generated, not photographed)",
-  "date": "2026-12-02T09:39:27.465Z",
+  "date": "2026-12-03T11:59:17.332Z",
   "machine": {
     "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
     "cores": 8,
     "node": "v22.17.0",
     "platform": "win32"
   },
-  "image": "1920×1440 px, cards 90×55 mm with 40 mm QR (ECC M), 8–12 cards per image",
+  "image": "1920×1440 px, cards 90×55 mm with 40 mm QR (ECC M), 9–12 cards per image",
   "observations": 512,
-  "identificationRate": 1,
+  "identificationRate": 0.998046875,
   "misidentifiedCodes": 0,
   "layouts": 50,
-  "reconstructionRate": 1,
-  "incorrectButFlagged": 0,
+  "reconstructionRate": 0.98,
+  "incorrectButFlagged": 1,
   "silentIncorrect": 0,
   "detectLatencyMs": {
-    "median": 176,
-    "p95": 3729,
-    "max": 4086
+    "median": 31,
+    "p95": 474,
+    "max": 700
   },
   "byCondition": [
     {
@@ -53,8 +53,8 @@
       "condition": "noise-blur",
       "layouts": 10,
       "cards": 108,
-      "found": 108,
-      "orderOk": 10
+      "found": 107,
+      "orderOk": 9
     }
   ],
   "layoutsDetail": [
@@ -68,7 +68,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 1340
+      "detectMs": 474
     },
     {
       "n": 1,
@@ -80,7 +80,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 175
+      "detectMs": 29
     },
     {
       "n": 2,
@@ -92,7 +92,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 240
+      "detectMs": 33
     },
     {
       "n": 3,
@@ -104,7 +104,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 125
+      "detectMs": 33
     },
     {
       "n": 4,
@@ -116,7 +116,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 4086
+      "detectMs": 311
     },
     {
       "n": 5,
@@ -128,7 +128,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 152
+      "detectMs": 28
     },
     {
       "n": 6,
@@ -140,7 +140,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 128
+      "detectMs": 20
     },
     {
       "n": 7,
@@ -152,7 +152,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 217
+      "detectMs": 26
     },
     {
       "n": 8,
@@ -164,7 +164,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 163
+      "detectMs": 29
     },
     {
       "n": 9,
@@ -176,7 +176,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3550
+      "detectMs": 359
     },
     {
       "n": 10,
@@ -188,7 +188,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 136
+      "detectMs": 27
     },
     {
       "n": 11,
@@ -200,7 +200,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 158
+      "detectMs": 26
     },
     {
       "n": 12,
@@ -212,7 +212,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 134
+      "detectMs": 50
     },
     {
       "n": 13,
@@ -224,7 +224,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 382
+      "detectMs": 35
     },
     {
       "n": 14,
@@ -232,11 +232,13 @@
       "template": "survey-processor",
       "cards": 12,
       "cols": 4,
-      "found": 12,
-      "orderOk": true,
-      "warned": false,
-      "issues": [],
-      "detectMs": 3729
+      "found": 11,
+      "orderOk": false,
+      "warned": true,
+      "issues": [
+        "CARDS_MISSING_FROM_DECK"
+      ],
+      "detectMs": 700
     },
     {
       "n": 15,
@@ -248,7 +250,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 374
+      "detectMs": 44
     },
     {
       "n": 16,
@@ -260,7 +262,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 213
+      "detectMs": 38
     },
     {
       "n": 17,
@@ -272,7 +274,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 138
+      "detectMs": 39
     },
     {
       "n": 18,
@@ -284,7 +286,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 199
+      "detectMs": 36
     },
     {
       "n": 19,
@@ -296,7 +298,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3430
+      "detectMs": 518
     },
     {
       "n": 20,
@@ -308,7 +310,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 167
+      "detectMs": 31
     },
     {
       "n": 21,
@@ -320,7 +322,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 144
+      "detectMs": 27
     },
     {
       "n": 22,
@@ -332,7 +334,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 152
+      "detectMs": 27
     },
     {
       "n": 23,
@@ -344,7 +346,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 128
+      "detectMs": 29
     },
     {
       "n": 24,
@@ -356,7 +358,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3765
+      "detectMs": 425
     },
     {
       "n": 25,
@@ -368,7 +370,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 135
+      "detectMs": 25
     },
     {
       "n": 26,
@@ -380,7 +382,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 212
+      "detectMs": 23
     },
     {
       "n": 27,
@@ -392,7 +394,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 179
+      "detectMs": 45
     },
     {
       "n": 28,
@@ -404,7 +406,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 313
+      "detectMs": 23
     },
     {
       "n": 29,
@@ -416,7 +418,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3788
+      "detectMs": 318
     },
     {
       "n": 30,
@@ -428,7 +430,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 113
+      "detectMs": 24
     },
     {
       "n": 31,
@@ -440,7 +442,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 129
+      "detectMs": 25
     },
     {
       "n": 32,
@@ -452,7 +454,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 221
+      "detectMs": 38
     },
     {
       "n": 33,
@@ -464,7 +466,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 159
+      "detectMs": 50
     },
     {
       "n": 34,
@@ -476,7 +478,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3520
+      "detectMs": 520
     },
     {
       "n": 35,
@@ -488,7 +490,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 151
+      "detectMs": 26
     },
     {
       "n": 36,
@@ -500,7 +502,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 134
+      "detectMs": 25
     },
     {
       "n": 37,
@@ -512,7 +514,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 283
+      "detectMs": 35
     },
     {
       "n": 38,
@@ -524,7 +526,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 190
+      "detectMs": 24
     },
     {
       "n": 39,
@@ -536,7 +538,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 246
+      "detectMs": 42
     },
     {
       "n": 40,
@@ -548,7 +550,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 155
+      "detectMs": 26
     },
     {
       "n": 41,
@@ -560,7 +562,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 135
+      "detectMs": 25
     },
     {
       "n": 42,
@@ -572,7 +574,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 176
+      "detectMs": 27
     },
     {
       "n": 43,
@@ -584,7 +586,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 146
+      "detectMs": 24
     },
     {
       "n": 44,
@@ -596,7 +598,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 3193
+      "detectMs": 469
     },
     {
       "n": 45,
@@ -608,7 +610,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 143
+      "detectMs": 27
     },
     {
       "n": 46,
@@ -620,7 +622,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 130
+      "detectMs": 23
     },
     {
       "n": 47,
@@ -632,7 +634,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 255
+      "detectMs": 38
     },
     {
       "n": 48,
@@ -644,7 +646,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 159
+      "detectMs": 23
     },
     {
       "n": 49,
@@ -656,7 +658,7 @@
       "orderOk": true,
       "warned": false,
       "issues": [],
-      "detectMs": 2139
+      "detectMs": 421
     }
   ]
 }

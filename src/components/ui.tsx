@@ -75,7 +75,7 @@ export function CategoryTag({ category, compact }: { category: Category; compact
 
 export function Panel({ title, actions, children, className, bodyClass }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClass?: string }) {
   return (
-    <section className={cx('rounded-lg border border-line bg-surface', className)}>
+    <section className={cx('min-w-0 rounded-lg border border-line bg-surface', className)}>
       {(title || actions) && (
         <header className="flex h-10 items-center justify-between gap-2 border-b border-line px-3">
           <h2 className="truncate text-[13px] font-semibold">{title}</h2>

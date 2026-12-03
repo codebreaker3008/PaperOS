@@ -152,6 +152,7 @@ export default function Studio() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return; // already handled by a focused editor (e.g. Source Ctrl+Enter)
       const t = e.target as HTMLElement;
       const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
       const mod = e.ctrlKey || e.metaKey;
@@ -220,6 +221,17 @@ export default function Studio() {
             { id: 'source', label: <span className="max-lg:sr-only">Source</span>, icon: <Code2 className="size-3.5" /> },
           ]}
         />
+        <div role="group" aria-label="Panels" className="ml-1 flex items-center max-sm:hidden">
+          <IconButton label="Toggle palette" active={showPalette && view !== 'source'} disabled={view === 'source'} onClick={() => setShowPalette((v) => !v)} className="max-md:hidden">
+            <PanelLeft className="size-4" />
+          </IconButton>
+          <IconButton label="Toggle console" active={showConsole} onClick={() => setShowConsole((v) => !v)}>
+            <PanelBottom className="size-4" />
+          </IconButton>
+          <IconButton label="Toggle inspector" active={showInspector} onClick={() => setShowInspector((v) => !v)}>
+            <PanelRight className="size-4" />
+          </IconButton>
+        </div>
         <div className="flex-1" />
         <button type="button" onClick={() => (setShowConsole(true), setConsoleTab('problems'))} className="hidden items-center gap-1.5 rounded px-2 py-1 text-[12px] hover:bg-surface-2 md:flex" aria-live="polite">
           {errors ? <Badge tone="error">✕ {errors} error{errors > 1 ? 's' : ''}</Badge> : <Badge tone="exec">✓ Valid</Badge>}
@@ -301,22 +313,13 @@ export default function Studio() {
               </div>
             )}
             {view === 'source' && <SourceEditor instructions={program.instructions} onApply={(ins) => ed.replaceAll(ins)} />}
-            <div className="absolute top-2 right-2 flex gap-1 rounded-md border border-line bg-surface p-0.5 shadow-sm">
-              {view === 'flow' && (
+            {view === 'flow' && (
+              <div className="absolute top-2 right-2 rounded-md border border-line bg-surface p-0.5 shadow-sm">
                 <IconButton label="Fit program to view" onClick={() => setFitKey((k) => k + 1)}>
                   <Maximize className="size-4" />
                 </IconButton>
-              )}
-              <IconButton label="Toggle palette" active={showPalette} onClick={() => setShowPalette((v) => !v)} className="max-md:hidden">
-                <PanelLeft className="size-4" />
-              </IconButton>
-              <IconButton label="Toggle console" active={showConsole} onClick={() => setShowConsole((v) => !v)}>
-                <PanelBottom className="size-4" />
-              </IconButton>
-              <IconButton label="Toggle inspector" active={showInspector} onClick={() => setShowInspector((v) => !v)}>
-                <PanelRight className="size-4" />
-              </IconButton>
-            </div>
+              </div>
+            )}
           </div>
           {showConsole && (
             <section aria-label="Console" className="flex h-[34%] max-h-[340px] min-h-[150px] shrink-0 flex-col border-t border-line bg-surface">

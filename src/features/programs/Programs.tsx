@@ -28,6 +28,29 @@ export function MiniStrip({ row }: { row: ProgramRow }) {
   );
 }
 
+function ProgramActions({ row, onDelete }: { row: ProgramRow; onDelete: () => void }) {
+  const nav = useNavigate();
+  return (
+    <>
+      <IconButton label={`Debug ${row.name}`} onClick={() => nav(`/app/debug/${row.id}`)}>
+        <Bug className="size-4" />
+      </IconButton>
+      <IconButton label={`Print ${row.name}`} onClick={() => nav(`/app/print/${row.id}`)}>
+        <Printer className="size-4" />
+      </IconButton>
+      <IconButton label={`Duplicate ${row.name}`} onClick={async () => (await duplicateProgram(row.program), toast('success', 'Program duplicated'))}>
+        <Copy className="size-4" />
+      </IconButton>
+      <IconButton label={`Export ${row.name}`} onClick={() => downloadText(`${row.name.replace(/[^\w-]+/g, '_')}.paperos`, serializePackage(createPackage(row.program)), 'application/json')}>
+        <Download className="size-4" />
+      </IconButton>
+      <IconButton label={`Delete ${row.name}`} onClick={onDelete}>
+        <Trash2 className="size-4" />
+      </IconButton>
+    </>
+  );
+}
+
 export default function Programs() {
   const nav = useNavigate();
   const rows = useLiveQuery(() => db.programs.orderBy('updatedAt').reverse().toArray(), []);
@@ -119,13 +142,16 @@ export default function Programs() {
             <tbody>
               {list.map(({ row, c }) => (
                 <tr key={row.id} className="border-t border-line hover:bg-surface-2/60">
-                  <td className="px-3 py-2">
-                    <Link to={`/app/studio/${row.id}`} className="font-medium hover:text-accent">
+                  <td className="max-w-0 px-3 py-2 max-sm:px-2">
+                    <Link to={`/app/studio/${row.id}`} className="block truncate font-medium hover:text-accent" title={row.name}>
                       {row.name}
                     </Link>
-                    <p className="line-clamp-1 text-[12px] text-muted">{row.program.description || 'No description'}</p>
-                    <div className="mt-1 w-48">
+                    <p className="line-clamp-1 text-[12px] break-all text-muted">{row.program.description || 'No description'}</p>
+                    <div className="mt-1 w-full max-w-48">
                       <MiniStrip row={row} />
+                    </div>
+                    <div className="mt-1 -ml-2 flex flex-wrap sm:hidden">
+                      <ProgramActions row={row} onDelete={() => setConfirm(row)} />
                     </div>
                   </td>
                   <td className="px-3 py-2 font-mono max-md:hidden">{row.program.instructions.length}</td>
@@ -137,23 +163,9 @@ export default function Programs() {
                     </span>
                   </td>
                   <td className="px-3 py-2 text-muted max-sm:hidden">{timeAgo(row.updatedAt)}</td>
-                  <td className="px-3 py-2">
+                  <td className="w-px px-3 py-2 max-sm:hidden">
                     <div className="flex justify-end">
-                      <IconButton label={`Debug ${row.name}`} onClick={() => nav(`/app/debug/${row.id}`)}>
-                        <Bug className="size-4" />
-                      </IconButton>
-                      <IconButton label={`Print ${row.name}`} onClick={() => nav(`/app/print/${row.id}`)}>
-                        <Printer className="size-4" />
-                      </IconButton>
-                      <IconButton label={`Duplicate ${row.name}`} onClick={async () => (await duplicateProgram(row.program), toast('success', 'Program duplicated'))}>
-                        <Copy className="size-4" />
-                      </IconButton>
-                      <IconButton label={`Export ${row.name}`} onClick={() => downloadText(`${row.name.replace(/[^\w-]+/g, '_')}.paperos`, serializePackage(createPackage(row.program)), 'application/json')}>
-                        <Download className="size-4" />
-                      </IconButton>
-                      <IconButton label={`Delete ${row.name}`} onClick={() => setConfirm(row)}>
-                        <Trash2 className="size-4" />
-                      </IconButton>
+                      <ProgramActions row={row} onDelete={() => setConfirm(row)} />
                     </div>
                   </td>
                 </tr>

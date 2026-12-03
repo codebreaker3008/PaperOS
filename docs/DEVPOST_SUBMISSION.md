@@ -7,7 +7,7 @@ punched-card programming: arrange printed cards, photograph them, and get a type
 can run, debug against the photo, edit, version and print back to paper.
 
 **Links:** Repository: `https://github.com/codebreaker3008/PaperOS` (make public) · Live app:
-`<add after deploying>` · Video: `<add after uploading>`
+https://paperos-six.vercel.app/ (redeploy the latest commit before submitting) · Video: `<add after uploading>`
 
 ## Inspiration
 Punched cards made programs physical: you could reorder them, hand them over, file them.
@@ -58,15 +58,18 @@ geometry with perspective, shadows, noise and blur, so optical behaviour is test
   program. Cards now carry the printed deck size, and the scanner warns.
 - Blurry, noisy photos: measured that 2× upscaling recovered codes where contrast
   normalization made things worse; then skipped extra passes whenever the codes prove the
-  deck is complete (median detection ~170 ms in the synthetic benchmark).
+  deck is complete. Profiling the slow tail showed the time was in our own JavaScript
+  upscaler, not the QR reader; rewriting it brought p95 detection from up to 3.7 s to under
+  0.7 s in the synthetic benchmark.
 - Keeping a visual editor printable: the canvas renders a structured list instead of a
   free graph.
 
 ## Accomplishments
-- 512/512 synthetic card observations identified and 50/50 layouts reconstructed in the latest
-  benchmark run, with zero silent errors across all runs since the fix (one earlier run of the
-  same decoder missed one card and flagged it). See `docs/TESTING_AND_BENCHMARKS.md`.
-- 87 unit/integration/property/optical tests and 11 end-to-end journeys passing.
+- 2,045 of 2,048 synthetic card observations identified across the four latest benchmark runs
+  (each run: 50 layouts, 512 observations), every miss flagged — zero silent errors. Detection
+  p95 under 0.7 s. See `docs/TESTING_AND_BENCHMARKS.md`.
+- 87 unit/integration/property/optical tests and 18 end-to-end checks passing, including
+  axe-core accessibility (0 serious/critical in both themes) and mobile no-overflow at 390 px.
 
 ## What we learned
 Honest uncertainty is a feature: the review step and the "cards missing" warning matter

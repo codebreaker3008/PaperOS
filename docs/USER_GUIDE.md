@@ -1,7 +1,8 @@
 # User guide
 
 ## First five minutes (no printer needed)
-1. **Getting started** (sidebar → Resources) walks through the steps below.
+1. **Getting started** (sidebar → Help & resources) walks through the steps below. The top
+   sidebar group, **Paper loop**, lists the main path in order: Print → Scan → Debug → Studio.
 2. **Scan & Compile → sample "Starter deck"**. The overlay numbers each card in reading
    order; the right panel shows the reconstructed program and the compiler check.
 3. **Save & edit** opens it in Workflow Studio. Press **Run**, enter a number of people.

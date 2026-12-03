@@ -170,8 +170,8 @@ export default function Scan() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
-        <h1 className="font-display text-[15px] font-semibold">Scan &amp; Compile</h1>
+      <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-1.5">
+        <h1 className="font-display text-[15px] font-semibold whitespace-nowrap max-md:sr-only">Scan &amp; Compile</h1>
         <Tabs<Source>
           label="Image source"
           value={source}
@@ -198,9 +198,9 @@ export default function Scan() {
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 max-lg:flex-col">
+      <div className="flex min-h-0 flex-1 max-lg:flex-none max-lg:flex-col">
         {/* Image workspace */}
-        <div className="relative flex min-h-[300px] min-w-0 flex-1 flex-col bg-bg">
+        <div className="relative flex min-h-[300px] min-w-0 flex-1 flex-col bg-bg max-lg:flex-none">
           {source === 'camera' ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex h-10 items-center gap-2 border-b border-line px-3">

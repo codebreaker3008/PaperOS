@@ -12,7 +12,9 @@ const OPTIONS: ReaderOptions = {
   formats: ['QRCode'],
   maxNumberOfSymbols: 255,
   tryHarder: true,
-  tryRotate: true,
+  // tryRotate only helps 1-D barcodes; QR detection is rotation-invariant. Measured on 20 hard
+  // synthetic images: same codes found, raw pass 86 → 55 ms (docs/TESTING_AND_BENCHMARKS.md).
+  tryRotate: false,
   tryInvert: false,
   tryDownscale: true,
   textMode: 'Plain',
@@ -43,21 +45,29 @@ export function downscale(img: ImageLike, factor: number): ImageLike {
   return { data: out, width: w, height: h };
 }
 
-/** 2× bilinear upscale. */
+/**
+ * 2× bilinear upscale producing a grey RGBA image (the QR reader works on luminance anyway).
+ * At exactly 2×, bilinear sampling reduces to copies and 2-/4-pixel averages, so this runs
+ * on a precomputed grey plane with packed 32-bit writes (~5× faster than per-channel floats).
+ */
 export function upscale2(img: ImageLike): ImageLike {
-  const w = img.width * 2, h = img.height * 2;
+  const sw = img.width, sh = img.height;
+  const w = sw * 2, h = sh * 2;
   const src = img.data;
+  const g = new Uint8Array(sw * sh);
+  for (let k = 0, i = 0; k < g.length; k++, i += 4) g[k] = (src[i] * 77 + src[i + 1] * 150 + src[i + 2] * 29) >> 8;
   const out = new Uint8ClampedArray(w * h * 4);
+  const o32 = new Uint32Array(out.buffer);
+  const px = (v: number) => (0xff000000 | (v << 16) | (v << 8) | v) >>> 0;
   for (let y = 0; y < h; y++) {
-    const sy = Math.min(img.height - 1.001, y / 2);
-    const y0 = Math.floor(sy), fy = sy - y0;
-    for (let x = 0; x < w; x++) {
-      const sx = Math.min(img.width - 1.001, x / 2);
-      const x0 = Math.floor(sx), fx = sx - x0;
-      const i00 = (y0 * img.width + x0) * 4, i10 = i00 + 4, i01 = i00 + img.width * 4, i11 = i01 + 4;
-      const o = (y * w + x) * 4;
-      for (let c = 0; c < 3; c++) out[o + c] = (src[i00 + c] * (1 - fx) + src[i10 + c] * fx) * (1 - fy) + (src[i01 + c] * (1 - fx) + src[i11 + c] * fx) * fy;
-      out[o + 3] = 255;
+    const y0 = Math.min(sh - 1, y >> 1);
+    const y1 = y & 1 && y0 + 1 < sh ? y0 + 1 : y0;
+    const r0 = y0 * sw, r1 = y1 * sw;
+    let o = y * w;
+    for (let x = 0; x < w; x++, o++) {
+      const x0 = Math.min(sw - 1, x >> 1);
+      const x1 = x & 1 && x0 + 1 < sw ? x0 + 1 : x0;
+      o32[o] = px((g[r0 + x0] + g[r0 + x1] + g[r1 + x0] + g[r1 + x1] + 2) >> 2);
     }
   }
   return { data: out, width: w, height: h };
@@ -95,6 +105,32 @@ export function detectionsComplete(dets: Detection[]): boolean {
   if (deck > 0) return [...ids.values()].some((s) => s.size >= deck);
   return false;
 }
+
+/** Bilinear grey resample by an arbitrary factor (used when 2× would exceed the size cap). */
+export function resampleGray(img: ImageLike, s: number): ImageLike {
+  const sw = img.width, sh = img.height;
+  const w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
+  const src = img.data;
+  const g = new Float32Array(sw * sh);
+  for (let k = 0, i = 0; k < g.length; k++, i += 4) g[k] = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+  const out = new Uint8ClampedArray(w * h * 4);
+  const o32 = new Uint32Array(out.buffer);
+  for (let y = 0; y < h; y++) {
+    const sy = Math.min(sh - 1.001, (y + 0.5) / s - 0.5);
+    const y0 = Math.max(0, Math.floor(sy)), fy = Math.max(0, sy - y0);
+    for (let x = 0; x < w; x++) {
+      const sx = Math.min(sw - 1.001, (x + 0.5) / s - 0.5);
+      const x0 = Math.max(0, Math.floor(sx)), fx = Math.max(0, sx - x0);
+      const i = y0 * sw + x0;
+      const v = Math.round((g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + sw] * (1 - fx) + g[i + sw + 1] * fx) * fy);
+      o32[y * w + x] = (0xff000000 | (v << 16) | (v << 8) | v) >>> 0;
+    }
+  }
+  return { data: out, width: w, height: h };
+}
+
+/** Longest edge of the enlarged retry image. Larger costs time without finding more codes. */
+export const MAX_RETRY_EDGE = 3840;
 
 /** Local-contrast normalization: helps with uneven light and shadows. */
 export function normalizeLighting(img: ImageLike, radius = 24): ImageLike {
@@ -157,13 +193,15 @@ export async function detectCodes(img: ImageLike, imageIndex = 0, opts: { extraP
     const norm = normalizeLighting(base, Math.max(12, Math.round(Math.max(base.width, base.height) / 60)));
     add(await readBarcodes({ data: norm.data, width: norm.width, height: norm.height, colorSpace: 'srgb' } as ImageData, OPTIONS), factor);
     passes++;
-    // Pass 3: 2× bilinear upscale — recovers small, blurred or noisy codes (measured on the
-    // synthetic noise+blur corpus, see docs/TESTING_AND_BENCHMARKS.md). Skipped when the codes
-    // themselves prove nothing is missing (e.g. every card of a printed deck was found).
+    // Pass 3: enlarge (2×, capped at MAX_RETRY_EDGE) — recovers small, blurred or noisy codes
+    // (measured on the synthetic noise+blur corpus, see docs/TESTING_AND_BENCHMARKS.md). Skipped
+    // when the codes themselves prove nothing is missing (e.g. every card of a printed deck).
     const complete = (opts.isComplete ?? detectionsComplete)(results);
-    if (!complete && Math.max(img.width, img.height) <= 2600) {
-      const up = upscale2(img);
-      add(await readBarcodes({ data: up.data, width: up.width, height: up.height, colorSpace: 'srgb' } as ImageData, OPTIONS), 0.5);
+    const longest = Math.max(img.width, img.height);
+    const s = Math.min(2, MAX_RETRY_EDGE / longest);
+    if (!complete && s > 1.2) {
+      const up = s === 2 ? upscale2(img) : resampleGray(img, s);
+      add(await readBarcodes({ data: up.data, width: up.width, height: up.height, colorSpace: 'srgb' } as ImageData, OPTIONS), img.width / up.width);
       passes++;
     }
   }

@@ -7,6 +7,9 @@ someone else can scan to get the identical program.
 
 *Kiroween 2026 · Resurrection category · MIT licensed · built with Kiro*
 
+**Try it live:** https://paperos-six.vercel.app/ — no account, no install. Start with
+**Getting started**, or follow the paper loop in the sidebar: Print → Scan → Debug → Run.
+
 ![Scan & Compile: a photo of ten printed cards with each card numbered in reading order and the reconstructed program on the right](docs/screenshots/scan-1366-dark.png)
 
 PaperOS is a physical-digital programming environment that runs in the browser. It is not
@@ -79,12 +82,13 @@ npm run verify          # registry check, tsc, eslint, all vitest suites, build
 npm run test:e2e        # Playwright journeys (after build; first: npx playwright install chromium)
 npm run bench:optical   # synthetic optical benchmark (~3 min)
 ```
-Latest: 87 vitest tests passing (1 benchmark skipped by default), 11/11 e2e journeys,
-52/52 instructions pass the consistency check. Synthetic optical benchmark: 512/512 card
-observations identified, 50/50 layouts in exact order, 0 silent errors (latest run; an
-earlier run of the same decoder missed one card and flagged it). **These optical numbers are
-from generated images; real-camera results have not been measured yet.** Full details:
-[docs/TESTING_AND_BENCHMARKS.md](docs/TESTING_AND_BENCHMARKS.md).
+Latest: `npm run verify` exits 0 (also on Windows), 87 vitest tests passing (1 benchmark
+skipped by default), 18 Playwright checks passing (11 journeys plus Source-editor clicking,
+390 px / 820 px no-overflow and axe-core accessibility), 52/52 instructions pass the
+consistency check. Synthetic optical benchmark, four latest runs: 2,045/2,048 card
+observations identified, every miss flagged (0 silent errors), detection p95 426–648 ms.
+**These optical numbers are from generated images; real-camera counts are not recorded in
+this repository yet.** Full details: [docs/TESTING_AND_BENCHMARKS.md](docs/TESTING_AND_BENCHMARKS.md).
 
 ## Security and privacy
 Programs are data, never code: a constrained expression grammar, whitelisted functions,

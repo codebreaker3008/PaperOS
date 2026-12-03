@@ -48,8 +48,8 @@ export default function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-[1180px] items-center gap-10 px-5 pt-10 pb-16 lg:grid-cols-[1.05fr_1fr]">
-          <div>
+        <section className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] items-center gap-10 px-5 pt-10 pb-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
             <p className="mb-3 font-mono text-[12px] tracking-wider text-accent uppercase">Punched cards, resurrected</p>
             <h1 className="text-[clamp(32px,4.6vw,52px)] leading-[1.05] font-bold">Software doesn’t have to live on a screen.</h1>
             <p className="mt-4 max-w-xl text-[16px] text-muted">Create, compile and run real programs using ordinary paper. Arrange printed cards, photograph them, and PaperOS turns them into software you can run, debug, edit — and print back to paper.</p>
@@ -67,7 +67,7 @@ export default function Landing() {
             </div>
             <p className="mt-4 text-[12.5px] text-faint">Free, open source, runs entirely in your browser. No account, no API key, works offline. No printer needed to try it.</p>
           </div>
-          <div className="relative" aria-label="Four printed cards become a running program">
+          <div className="relative min-w-0" aria-label="Four printed cards become a running program">
             <div className="grid grid-cols-2 gap-3">
               {t.instructions.slice(1, 5).map((i, k) => (
                 <div key={i.id} className="po-fade-in" style={{ animationDelay: `${k * 70}ms`, transform: `rotate(${[-2.2, 1.4, 1.8, -1.2][k]}deg)` }}>
@@ -100,11 +100,12 @@ export default function Landing() {
         </section>
 
         <section id="how" className="border-y border-line bg-surface">
-          <div className="mx-auto grid max-w-[1180px] gap-6 px-5 py-12 md:grid-cols-3">
+          <div className="mx-auto grid max-w-[1180px] gap-6 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: Printer, t: '1 · Paper', b: 'Each card is one instruction: its operation, settings and a stable id, encoded in a checked QR code — the whole program, no server needed.' },
-              { icon: ScanLine, t: '2 · Compile', b: 'A camera or photo becomes a typed program. Reading order, block structure, names and types are all checked, and every problem points to a physical card.' },
-              { icon: Play, t: '3 · Run & return', b: 'Run it, step through it, edit it on screen, then print the updated cards. Paper and software stay two views of one program.' },
+              { icon: Printer, t: '1 · Print', b: 'Print cards (or a form). Each card is one instruction — operation, settings and a stable id in a checked code. The whole program, no server.' },
+              { icon: ScanLine, t: '2 · Scan the desk', b: 'Lay the cards in rows and photograph them. PaperOS reads every code, orders the cards and compiles a typed program.' },
+              { icon: Bug, t: '3 · Debug the red card', b: 'A mistake is outlined in red on your photo with a plain-language fix. Nothing runs until you press Run.' },
+              { icon: Play, t: '4 · Swap, rescan, run', b: 'Replace the card, rescan, see exactly what changed — then run it, edit on screen and print it back.' },
             ].map((s) => (
               <div key={s.t}>
                 <s.icon className="mb-2 size-5 text-accent" aria-hidden />
@@ -116,7 +117,7 @@ export default function Landing() {
         </section>
 
         <section className="mx-auto max-w-[1180px] px-5 py-12">
-          <div className="grid gap-8 md:grid-cols-[1fr_1.2fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
             <div>
               <h2 className="text-[22px] font-semibold">A resurrection, not a replica</h2>
               <p className="mt-2 text-[14px] text-muted">From Hollerith’s tabulating machines for the 1890 US census to the 80-column cards that carried programs for decades, punched cards made computation physical: you could hold a program, reorder it, hand it to someone. Screens made that disappear.</p>

@@ -6,10 +6,12 @@ Target: WCAG 2.2 AA. What is implemented and what has not been verified.
 - **Keyboard**: every drag interaction has a keyboard path (list editor ↑/↓, Alt+↑/↓,
   Delete, Ctrl+D; palette items are buttons; scan review reorders with buttons). Command
   palette (Ctrl+K). Skip-to-content link. Dialogs use native `<dialog>` with focus trapping
-  and Escape.
+  and Escape. On screens below 768 px the sidebar becomes a top bar with a navigation
+  drawer (Escape closes it).
 - **Focus**: visible 2 px focus ring token (`--focus`) in both themes.
 - **Names and roles**: icon-only buttons go through `IconButton` (required label); tabs use
-  `role=tab`/`aria-selected` with arrow-key switching; the card list is a `listbox`;
+  `role=tab`/`aria-selected` with arrow-key switching; the card list is an ordered list of
+  toggle buttons (`aria-pressed`; `aria-current` marks the running card);
   tables have captions and header scopes.
 - **Status**: save state, validation badge, run phase and live-scan stability are in
   `aria-live` regions; errors use `role=alert`.
@@ -31,6 +33,11 @@ The first computation found the original `--faint` token failing AA (4.38 dark, 
 
 ## Not verified
 - No screen-reader session (NVDA/JAWS/VoiceOver) was performed.
-- No automated axe audit was run.
+- Automated axe-core checks (Playwright, WCAG 2.0–2.2 A/AA rules) run on landing, overview,
+  scan, debugger, forms and studio in both themes: 0 serious/critical violations as of
+  2026-12-03. The first run found `nested-interactive` (buttons inside `role=option` card
+  rows) and then `label-content-name-mismatch`; the card list was restructured so each row
+  is one button whose accessible name contains its visible text. Moderate/minor findings
+  were not reviewed.
 - The flow canvas (React Flow) is mouse-oriented; the list view is the accessible editor.
 - On phones the inspector is hidden; programs can be inspected and run, not fully edited.

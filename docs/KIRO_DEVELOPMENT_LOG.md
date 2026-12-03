@@ -146,3 +146,55 @@ Issues found by looking at rendered screens, then fixed:
   `npm run test:e2e` → 11/11. `npm audit --omit=dev` → 0 vulnerabilities.
 - Not done in this session: real printed-paper and camera tests, screen-reader pass,
   deployment, video, Devpost submission, pushing to the public repository.
+
+## Session 2 — 2026-12-03: pre-submission fixes from an external audit
+
+Starting point: `HEAD 10be45a`. The working copy held an uncommitted benchmark JSON from a
+run not made by the agent (median 55 ms, p95 955 ms, max 7900 ms); it was superseded by the
+runs below, and its numbers are kept in the benchmark table for completeness.
+
+1. **Source view toolbar overlap and Ctrl+Enter collision.** The floating panel toggles sat
+   on top of the Source editor's Apply button. Moved them into the Studio toolbar for every
+   view; only "Fit to view" still floats, and only over the flow canvas. Source Ctrl+Enter
+   now stops propagation, and the global handler ignores already-handled keys. New e2e test
+   clicks Apply with a real pointer and checks Ctrl+Enter opens no dialog.
+2. **Mobile shell.** Below 768 px the sidebar is replaced by a top bar plus navigation
+   drawer. New e2e checks at 390×844 and 820×1180. They found more than the audit listed:
+   - landing hero overflowed to 428 px (grid column sized to content; fixed with
+     `minmax(0,1fr)`);
+   - My programs overflowed to 401 px, and after that fix the row actions were clipped at
+     the right edge, which `scrollWidth` alone did not detect. The test now also fails on any
+     button/link/heading past the right edge; actions moved under the title on phones;
+   - Scan & Compile and the Debugger stacked panels overlapped on phones (height-constrained
+     flex children); the test checks the sample list ends above the review panel.
+3. **Navigation.** Sidebar now leads with "Paper loop" (Overview, 1 Print Studio, 2 Scan &
+   Compile, 3 Debugger, 4 Workflow Studio, PaperForms); "More tools" and "Help & resources"
+   are collapsible (open automatically when they contain the current page). No route
+   removed. Overview and the landing page show the same four-step loop.
+4. **Windows `npm run verify` failure.** Reproduced by converting
+   `docs/INSTRUCTION_REFERENCE.md` to CRLF; the registry check now compares after LF
+   normalization, and `.gitattributes` pins LF for text files. `npm run verify` exits 0.
+5. **Optical tail latency.** Stage timing showed the zxing calls were fast and the time was
+   in our own `upscale2` (526 ms/image). Rewrote it on a grey plane (134 ms), disabled
+   `tryRotate` (QR is rotation-invariant; same codes found, raw pass 86 → 55 ms), capped
+   enlargement at 3840 px. Four benchmark runs: p95 426–648 ms, max 573–773 ms;
+   2,045/2,048 observations identified, every miss flagged. While investigating a one-card
+   miss, found that the earlier doc claim "images are deterministic, variance unexplained"
+   was wrong: card ids are random per run, so QR patterns differ; corrected in the docs.
+6. **Accessibility.** Added `@axe-core/playwright`. First run: `nested-interactive` on the
+   debugger card list (buttons inside `role=option`). After restructuring:
+   `label-content-name-mismatch` (aria-label differed from visible text). Fixed by using the
+   visible text plus screen-reader-only prefixes. Now 0 serious/critical on six screens in both themes.
+7. **Deployment.** https://paperos-six.vercel.app/ returns 200 but served the pre-fix bundle.
+   Docs point to it and say it must be redeployed. The GitHub workflow is now CI-only (it
+   used to deploy to Pages, which would fail on every push when Vercel is the host).
+8. Agent tooling note: the image viewer returned cached images for re-captured screenshots
+   at the same path, which briefly made new screens look unchanged; fresh file names were
+   used for review.
+
+Final commands (all executed on Windows, 2026-12-03): `npm run verify` → 0 (87 passed,
+1 skipped, 52/52 registry, build 112 precache entries) · `npm run typecheck` → 0 ·
+`npm run lint` → 0 · `npm run bench:optical` → 0 · `npx playwright test` → 0 (18 passed,
+2 skipped by design) · `npm audit --omit=dev` → 0 vulnerabilities.
+Kiro hooks: their commands were run manually; automatic firing on save inside the Kiro IDE
+was not observed by the agent (this session ran in Kiro CLI).

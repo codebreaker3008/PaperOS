@@ -81,7 +81,7 @@ test('digital edit then print as cards and package', async ({ page }) => {
   await card.getByRole('button', { name: 'Customize' }).click();
   await page.waitForURL(/#\/app\/studio\//);
   await page.getByRole('tab', { name: /List/ }).click();
-  await page.getByRole('option', { name: /PARAMETER/ }).click();
+  await page.getByRole('button', { name: /^Card \d+ PARAMETER/ }).click();
   await page.getByLabel(/^Value/).fill('4');
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Print cards or sheets' }).click();

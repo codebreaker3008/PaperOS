@@ -1,21 +1,19 @@
-name: Build, test and deploy to GitHub Pages
+name: CI (checks and build)
+
+# Hosting is on Vercel (https://paperos-six.vercel.app/), which deploys on push by itself.
+# This workflow only verifies every push: registry consistency, types, lint, tests, build.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,15 +27,3 @@ jobs:
       - run: npm run lint
       - run: npx vitest --run tests/unit tests/integration tests/property
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

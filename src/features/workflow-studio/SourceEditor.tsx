@@ -52,7 +52,10 @@ export function SourceEditor({ instructions, onApply }: { instructions: Instruct
           onScroll={(e) => gutter.current && (gutter.current.scrollTop = e.currentTarget.scrollTop)}
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              // Apply source edits only; don't let the Studio's global Ctrl+Enter (Run) fire too.
               e.preventDefault();
+              e.stopPropagation();
+              e.nativeEvent.stopImmediatePropagation();
               apply();
             }
           }}

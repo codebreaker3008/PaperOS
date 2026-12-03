@@ -48,7 +48,9 @@ try {
 } catch {
   /* missing */
 }
-if (docs !== renderReference()) problems.push('docs/INSTRUCTION_REFERENCE.md is out of date — run: npx tsx scripts/gen-instruction-docs.ts');
+// Git on Windows (core.autocrlf=true) may check the file out with CRLF; compare content, not line endings.
+const lf = (s: string) => s.replace(/\r\n?/g, '\n');
+if (lf(docs) !== lf(renderReference())) problems.push('docs/INSTRUCTION_REFERENCE.md is out of date — run: npm run docs:instructions');
 
 if (problems.length) {
   console.error(`Instruction consistency check FAILED (${problems.length}):\n- ` + problems.join('\n- '));

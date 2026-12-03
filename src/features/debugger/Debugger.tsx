@@ -225,7 +225,7 @@ export default function Debugger() {
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1 max-lg:flex-col">
+      <div className="flex min-h-0 flex-1 max-lg:flex-none max-lg:flex-col">
         {/* Physical source */}
         <section aria-label="Physical source" className="flex w-[34%] min-w-[280px] flex-col border-r border-line bg-bg max-lg:h-64 max-lg:w-full">
           <header className="flex h-9 items-center gap-2 border-b border-line px-3 text-[12px] font-semibold text-muted">
@@ -262,7 +262,7 @@ export default function Debugger() {
         </section>
 
         {/* Program */}
-        <section aria-label="Program" className="flex min-w-0 flex-1 flex-col">
+        <section aria-label="Program" className="flex min-w-0 flex-1 flex-col max-lg:min-h-[520px] max-lg:flex-none">
           <div className="flex h-9 items-center justify-between border-b border-line px-2">
             <Tabs<CenterView>
               label="Program view"

@@ -1,43 +1,49 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import {
-  LayoutDashboard, FolderOpen, Workflow, ScanLine, CreditCard, ClipboardList, AppWindow, Printer, Table2, Bug, History, GitCompare, Library, BookOpen, Settings, PanelLeftClose, PanelLeftOpen, Sun, Moon, X, CircleCheck, CircleAlert, Info, TriangleAlert, Rocket,
+  LayoutDashboard, FolderOpen, Workflow, ScanLine, CreditCard, ClipboardList, AppWindow, Printer, Table2, Bug, History, GitCompare, Library, BookOpen, Settings, PanelLeftClose, PanelLeftOpen, Sun, Moon, X, CircleCheck, CircleAlert, Info, TriangleAlert, Rocket, ChevronDown, Menu,
 } from 'lucide-react';
 import { useSettings, useToasts } from '@/stores/ui';
 import { cx, IconButton } from '@/components/ui';
 import { ensureBuiltinForms } from '@/db/repo';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-const NAV: Array<{ group: string; items: Array<{ to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }> }> = [
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; step?: number };
+type NavGroup = { id: string; group: string; hint?: string; collapsible: boolean; items: NavItem[] };
+
+/** The flagship physical loop comes first; everything else is one click away in quieter groups. */
+const NAV: NavGroup[] = [
   {
-    group: 'Workspace',
+    id: 'loop',
+    group: 'Paper loop',
+    hint: 'Print → scan → debug → run',
+    collapsible: false,
     items: [
       { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-      { to: '/app/programs', label: 'My programs', icon: FolderOpen },
-      { to: '/app/studio', label: 'Workflow Studio', icon: Workflow },
-      { to: '/app/scan', label: 'Scan & Compile', icon: ScanLine },
-    ],
-  },
-  {
-    group: 'Create',
-    items: [
-      { to: '/app/cards', label: 'Card Studio', icon: CreditCard },
+      { to: '/app/print', label: 'Print Studio', icon: Printer, step: 1 },
+      { to: '/app/scan', label: 'Scan & Compile', icon: ScanLine, step: 2 },
+      { to: '/app/debug', label: 'Debugger', icon: Bug, step: 3 },
+      { to: '/app/studio', label: 'Workflow Studio', icon: Workflow, step: 4 },
       { to: '/app/forms', label: 'PaperForms', icon: ClipboardList },
-      { to: '/app/apps', label: 'PaperApps', icon: AppWindow },
-      { to: '/app/print', label: 'Print Studio', icon: Printer },
     ],
   },
   {
-    group: 'Operate',
+    id: 'tools',
+    group: 'More tools',
+    collapsible: true,
     items: [
+      { to: '/app/programs', label: 'My programs', icon: FolderOpen },
+      { to: '/app/cards', label: 'Card Studio', icon: CreditCard },
+      { to: '/app/apps', label: 'PaperApps', icon: AppWindow },
       { to: '/app/data', label: 'Data Lab', icon: Table2 },
-      { to: '/app/debug', label: 'Debugger', icon: Bug },
       { to: '/app/runs', label: 'Run history', icon: History },
       { to: '/app/history', label: 'Version history', icon: GitCompare },
     ],
   },
   {
-    group: 'Resources',
+    id: 'help',
+    group: 'Help & resources',
+    collapsible: true,
     items: [
       { to: '/app/library', label: 'Template library', icon: Library },
       { to: '/app/start', label: 'Getting started', icon: Rocket },
@@ -46,6 +52,82 @@ const NAV: Array<{ group: string; items: Array<{ to: string; label: string; icon
     ],
   },
 ];
+
+const ALL_ITEMS = NAV.flatMap((g) => g.items);
+const isActiveItem = (it: NavItem, path: string) => (it.end ? path === it.to : path === it.to || path.startsWith(it.to + '/'));
+
+function useOpenGroups() {
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('paperos.navGroups') ?? '{}');
+    } catch {
+      return {};
+    }
+  });
+  const toggle = (id: string) =>
+    setOpen((o) => {
+      const n = { ...o, [id]: !o[id] };
+      try {
+        localStorage.setItem('paperos.navGroups', JSON.stringify(n));
+      } catch {
+        /* storage unavailable */
+      }
+      return n;
+    });
+  return { open, toggle };
+}
+
+function NavList({ compact, onNavigate }: { compact: boolean; onNavigate?: () => void }) {
+  const loc = useLocation();
+  const { open, toggle } = useOpenGroups();
+  return (
+    <>
+      {NAV.map((g) => {
+        const containsActive = g.items.some((it) => isActiveItem(it, loc.pathname));
+        const expanded = !g.collapsible || compact || open[g.id] || containsActive;
+        const listId = `nav-${g.id}`;
+        return (
+          <div key={g.id} className={cx('mb-2', g.id === 'loop' && !compact && 'pb-1')}>
+            {!compact &&
+              (g.collapsible ? (
+                <button type="button" aria-expanded={expanded} aria-controls={listId} onClick={() => toggle(g.id)} disabled={containsActive} className="flex w-full items-center justify-between px-3 pt-1 pb-1 text-[10.5px] font-semibold tracking-wider text-faint uppercase hover:text-muted disabled:cursor-default">
+                  {g.group}
+                  <ChevronDown className={cx('size-3.5 transition-transform', expanded ? '' : '-rotate-90')} aria-hidden />
+                </button>
+              ) : (
+                <div className="px-3 pt-1 pb-1.5">
+                  <p className="text-[10.5px] font-semibold tracking-wider text-accent uppercase">{g.group}</p>
+                  {g.hint && <p className="text-[11px] text-faint">{g.hint}</p>}
+                </div>
+              ))}
+            {expanded && (
+              <ul id={listId}>
+                {g.items.map((it) => (
+                  <li key={it.to}>
+                    <NavLink
+                      to={it.to}
+                      end={it.end}
+                      onClick={onNavigate}
+                      title={compact ? it.label : undefined}
+                      className={({ isActive }) =>
+                        cx('mx-1.5 flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px]', isActive ? 'bg-surface-3 font-medium text-text' : g.id === 'loop' ? 'text-text/85 hover:bg-surface-2 hover:text-text' : 'text-muted hover:bg-surface-2 hover:text-text')
+                      }
+                    >
+                      <it.icon className="size-4 shrink-0" aria-hidden />
+                      <span className={cx('min-w-0 flex-1 truncate', compact && 'sr-only')}>{it.label}</span>
+                      {it.step && !compact && <span className="font-mono text-[10.5px] text-faint" aria-label={`step ${it.step}`}>{it.step}</span>}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {compact && g.id !== 'help' && <div className="mx-3 mt-2 border-t border-line" aria-hidden />}
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 export function Logo({ compact }: { compact?: boolean }) {
   return (
@@ -100,63 +182,81 @@ export function ThemeToggle() {
 export function Shell() {
   const { sidebarCollapsed, toggleSidebar } = useSettings();
   const loc = useLocation();
+  const [drawer, setDrawer] = useState(false);
   const fullBleed = /^\/app\/(studio|scan|debug)/.test(loc.pathname);
   useEffect(() => {
     ensureBuiltinForms().catch(() => undefined);
   }, []);
   useEffect(() => {
-    const label = NAV.flatMap((g) => g.items).find((i) => (i.end ? loc.pathname === i.to : loc.pathname.startsWith(i.to)))?.label;
+    const label = ALL_ITEMS.find((i) => isActiveItem(i, loc.pathname))?.label;
     document.title = label ? `${label} · PaperOS` : 'PaperOS';
+    setDrawer(false);
   }, [loc.pathname]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
+  const current = ALL_ITEMS.find((i) => isActiveItem(i, loc.pathname))?.label ?? 'PaperOS';
   return (
-    <div className="flex h-full">
+    <div className="flex h-full max-md:flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-1 focus:text-accent-ink">
         Skip to content
       </a>
-      <nav aria-label="Main" className={cx('flex shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150', sidebarCollapsed ? 'w-[52px]' : 'w-[212px]', 'max-md:w-[52px]')}>
+
+      {/* Mobile top bar */}
+      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 md:hidden">
+        <IconButton label="Open navigation" aria-expanded={drawer} aria-controls="mobile-nav" onClick={() => setDrawer(true)}>
+          <Menu className="size-5" />
+        </IconButton>
+        <Link to="/" aria-label="PaperOS home" className="shrink-0">
+          <Logo />
+        </Link>
+        <span className="min-w-0 flex-1 truncate text-right text-[12.5px] text-muted">{current}</span>
+        <ThemeToggle />
+      </header>
+      {drawer && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+          <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} />
+          <nav id="mobile-nav" aria-label="Main" className="po-fade-in absolute inset-y-0 left-0 flex w-[min(280px,85vw)] flex-col border-r border-line bg-surface shadow-[var(--shadow)]">
+            <div className="flex h-11 items-center justify-between border-b border-line px-3">
+              <Logo />
+              <IconButton label="Close navigation" autoFocus onClick={() => setDrawer(false)}>
+                <X className="size-4" />
+              </IconButton>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto py-2">
+              <NavList compact={false} onNavigate={() => setDrawer(false)} />
+            </div>
+          </nav>
+        </div>
+      )}
+
+      {/* Desktop sidebar */}
+      <nav aria-label="Main" className={cx('flex shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150 max-md:hidden', sidebarCollapsed ? 'w-[52px]' : 'w-[212px]')}>
         <div className="flex h-11 items-center justify-between border-b border-line px-3">
           <Link to="/" aria-label="PaperOS home">
             <Logo compact={sidebarCollapsed} />
           </Link>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto py-2">
-          {NAV.map((g) => (
-            <div key={g.group} className="mb-2">
-              {!sidebarCollapsed && <p className="px-3 pt-1 pb-1 text-[10.5px] font-semibold tracking-wider text-faint uppercase max-md:hidden">{g.group}</p>}
-              <ul>
-                {g.items.map((it) => (
-                  <li key={it.to}>
-                    <NavLink
-                      to={it.to}
-                      end={it.end}
-                      title={sidebarCollapsed ? it.label : undefined}
-                      className={({ isActive }) =>
-                        cx('mx-1.5 flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px]', isActive ? 'bg-surface-3 font-medium text-text' : 'text-muted hover:bg-surface-2 hover:text-text')
-                      }
-                    >
-                      <it.icon className="size-4 shrink-0" aria-hidden />
-                      <span className={cx('truncate', sidebarCollapsed && 'sr-only', 'max-md:sr-only')}>{it.label}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <NavList compact={sidebarCollapsed} />
         </div>
-        <div className="flex items-center justify-between border-t border-line p-1.5 max-md:flex-col">
-          <IconButton label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar} className="max-md:hidden">
+        <div className="flex items-center justify-between border-t border-line p-1.5">
+          <IconButton label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}>
             {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </IconButton>
           <ThemeToggle />
         </div>
       </nav>
-      <main id="main" tabIndex={-1} className={cx('min-w-0 flex-1', fullBleed ? 'overflow-hidden' : 'overflow-y-auto')}>
+      <main id="main" tabIndex={-1} className={cx('min-h-0 min-w-0 flex-1 overflow-x-hidden', fullBleed ? 'overflow-y-hidden max-md:overflow-y-auto' : 'overflow-y-auto')}>
         <Suspense fallback={<div className="p-6 text-muted">Loading…</div>}>
           <ErrorBoundary resetKey={loc.pathname}>
             {fullBleed ? (
               <Outlet />
             ) : (
-              <div className="mx-auto max-w-[1280px] px-5 py-5">
+              <div className="mx-auto max-w-[1280px] px-5 py-5 max-sm:px-3 max-sm:py-4">
                 <Outlet />
               </div>
             )}
